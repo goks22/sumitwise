@@ -1,93 +1,92 @@
 import React from 'react';
-import { Tab } from '../types';
-import { Phone, Mail, MapPin, Linkedin, Facebook, Twitter } from 'lucide-react';
+import { Lock, Mail, MapPin, Phone } from 'lucide-react';
+import { Link } from '../lib/router';
+import { FIRM, HERO_IMAGE, SERVICES } from '../lib/site';
+import { Logo } from './ui';
 
-interface FooterProps {
-  onNavigate: (tab: Tab) => void;
-}
+const QUICK_LINKS = [
+  { label: 'Home', to: '/' },
+  { label: 'About Us', to: '/about' },
+  { label: 'Services', to: '/services' },
+  { label: 'Resources', to: '/resources' },
+  { label: 'Tax Estimator', to: '/tax-estimator' },
+  { label: 'FAQs', to: '/faq' },
+  { label: 'Contact Us', to: '/contact' },
+];
 
-const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
-  return (
-    <footer className="bg-brand-900 text-brand-100">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          
-          {/* Company Info */}
-          <div className="space-y-4">
-            <h3 className="text-white text-lg font-bold">SumitWise Accounting and Consulting LLC</h3>
-            <p className="text-sm leading-relaxed text-brand-200">
-              Providing expert tax strategies, accounting solutions, and financial peace of mind for individuals and businesses.
-            </p>
-            <div className="flex space-x-4">
-              <a href="#" className="text-brand-200 hover:text-accent-500 transition-colors"><Linkedin className="h-5 w-5" /></a>
-              <a href="#" className="text-brand-200 hover:text-accent-500 transition-colors"><Facebook className="h-5 w-5" /></a>
-              <a href="#" className="text-brand-200 hover:text-accent-500 transition-colors"><Twitter className="h-5 w-5" /></a>
-            </div>
-          </div>
+const Footer: React.FC = () => (
+  <footer className="bg-navy text-white/75">
+    <div className="container-site grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.3fr_1.3fr]">
+      <div>
+        <Logo />
+        <p className="mt-6 max-w-xs text-sm leading-relaxed">
+          Tax, accounting and advisory services for individuals, families, entrepreneurs and growing businesses.
+        </p>
+        <Link to="/portal" className="btn-gold mt-6 px-5 py-2.5">
+          <Lock className="h-4 w-4" aria-hidden="true" /> Client Portal
+        </Link>
+      </div>
 
-          {/* Quick Links */}
-          <div>
-            <h3 className="text-white text-lg font-bold mb-4">Quick Links</h3>
-            <ul className="space-y-2">
-              <li><button onClick={() => onNavigate(Tab.HOME)} className="hover:text-white transition-colors text-left text-sm">Home</button></li>
-              <li><button onClick={() => onNavigate(Tab.SERVICES)} className="hover:text-white transition-colors text-left text-sm">Services</button></li>
-              <li><button onClick={() => onNavigate(Tab.ABOUT)} className="hover:text-white transition-colors text-left text-sm">About Us</button></li>
-              <li><button onClick={() => onNavigate(Tab.CALCULATOR)} className="hover:text-white transition-colors text-left text-sm">Tax Estimator</button></li>
-              <li><button onClick={() => onNavigate(Tab.FAQ)} className="hover:text-white transition-colors text-left text-sm">FAQ</button></li>
-              <li><button onClick={() => onNavigate(Tab.CONTACT)} className="hover:text-white transition-colors text-left text-sm">Contact Us</button></li>
-              <li><button onClick={() => onNavigate(Tab.PORTAL)} className="hover:text-white transition-colors text-left text-sm">Client Portal</button></li>
-            </ul>
-          </div>
+      <nav aria-label="Quick links">
+        <h2 className="font-sans text-xs font-semibold uppercase tracking-eyebrow text-gold">Quick Links</h2>
+        <ul className="mt-5 space-y-2.5 text-sm">
+          {QUICK_LINKS.map((l) => (
+            <li key={l.to}><Link to={l.to} className="hover:text-white">{l.label}</Link></li>
+          ))}
+        </ul>
+      </nav>
 
-          {/* Services */}
-          <div>
-            <h3 className="text-white text-lg font-bold mb-4">Services</h3>
-            <ul className="space-y-2 text-sm text-brand-200">
-              <li>Individual Tax Preparation &amp; Planning</li>
-              <li>Business Tax Preparation &amp; Planning</li>
-              <li>Bookkeeping</li>
-              <li>Payroll</li>
-              <li>CFO Services</li>
-            </ul>
-          </div>
+      <nav aria-label="Services">
+        <h2 className="font-sans text-xs font-semibold uppercase tracking-eyebrow text-gold">Services</h2>
+        <ul className="mt-5 space-y-2.5 text-sm">
+          {SERVICES.map((s) => (
+            <li key={s.id}><Link to={`/services#${s.id}`} className="hover:text-white">{s.title}</Link></li>
+          ))}
+        </ul>
+      </nav>
 
-          {/* Contact Info */}
-          <div>
-            <h3 className="text-white text-lg font-bold mb-4">Contact</h3>
-            <ul className="space-y-3 text-sm">
-              <li className="flex items-start">
-                <MapPin className="h-5 w-5 mr-2 text-accent-500 shrink-0" />
-                <span className="text-brand-100">Ashburn, Virginia<br/><span className="text-xs font-bold text-accent-500 uppercase tracking-tighter">By appointment only</span></span>
-              </li>
-              <li className="flex items-center">
-                <Phone className="h-5 w-5 mr-2 text-accent-500 shrink-0" />
-                <span className="text-brand-100">(571) 604-8919</span>
-              </li>
-              <li className="flex items-center">
-                <Mail className="h-5 w-5 mr-2 text-accent-500 shrink-0" />
-                <span className="text-brand-100">contact@sumitwise.com</span>
-              </li>
-            </ul>
-          </div>
-        </div>
-        
-        <div className="border-t border-brand-800 mt-12 pt-8 text-center">
-          <p className="text-xs text-brand-400 mb-6">&copy; {new Date().getFullYear()} SumitWise Accounting and Consulting LLC. All rights reserved.</p>
-          
-          {/* Disclosure */}
-          <div className="max-w-4xl mx-auto text-[10px] md:text-xs text-brand-300 leading-relaxed space-y-3 px-6 py-6 bg-brand-800/40 rounded-lg border border-brand-800">
-            <h4 className="text-white font-bold uppercase tracking-wider">Disclosure</h4>
-            <p>
-              SumitWise Accounting and Consulting LLC provides tax preparation and planning, bookkeeping, payroll, and CFO advisory services.
-            </p>
-            <p>
-              Information on this website is general in nature and is not tax, legal, or financial advice for your specific situation. Please contact us to discuss your circumstances.
-            </p>
-          </div>
+      <div>
+        <h2 className="font-sans text-xs font-semibold uppercase tracking-eyebrow text-gold">Contact</h2>
+        <ul className="mt-5 space-y-4 text-sm">
+          <li className="flex gap-3">
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
+            <span>{FIRM.location}<br /><span className="text-white/55">{FIRM.locationNote}</span></span>
+          </li>
+          <li className="flex gap-3">
+            <Phone className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
+            <a href={FIRM.phoneHref} className="hover:text-white">{FIRM.phone}</a>
+          </li>
+          <li className="flex gap-3">
+            <Mail className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
+            <a href={`mailto:${FIRM.email}`} className="hover:text-white">{FIRM.email}</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div className="border-t border-white/10">
+      <div className="container-site py-8 text-xs leading-relaxed text-white/55">
+        <p className="max-w-4xl">
+          <span className="font-semibold text-white/75">Disclosure.</span> {FIRM.name} provides tax preparation and
+          planning, international tax and foreign asset reporting, bookkeeping, payroll and CFO advisory services.
+          Information on this website is general in nature and is not tax, legal or financial advice for your specific
+          situation. Please contact us to discuss your circumstances.
+        </p>
+        <div className="mt-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <p>&copy; {new Date().getFullYear()} {FIRM.name}. All rights reserved.</p>
+          <ul className="flex flex-wrap gap-x-6 gap-y-2">
+            <li><Link to="/privacy" className="hover:text-white">Privacy Policy</Link></li>
+            <li><Link to="/terms" className="hover:text-white">Terms of Service</Link></li>
+            <li>
+              <a href={HERO_IMAGE.creditUrl} className="hover:text-white" target="_blank" rel="noopener noreferrer">
+                {HERO_IMAGE.credit}
+              </a>
+            </li>
+          </ul>
         </div>
       </div>
-    </footer>
-  );
-};
+    </div>
+  </footer>
+);
 
 export default Footer;

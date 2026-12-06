@@ -36,7 +36,7 @@ const noticeStyles = {
 
 const NoticeBox: React.FC<{ notice: Notice }> = ({ notice }) =>
   notice ? (
-    <div role="status" className={`mt-4 rounded-lg border px-4 py-3 text-sm ${noticeStyles[notice.kind]}`}>
+    <div role="status" className={`mt-4 rounded-sm border px-4 py-3 text-sm ${noticeStyles[notice.kind]}`}>
       {notice.text}
     </div>
   ) : null;
@@ -281,7 +281,7 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
   // ---- Render ----
   if (restoring) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-10 flex items-center justify-center text-gray-500">
+      <div className="bg-white rounded-md shadow-sm border border-gray-100 p-10 flex items-center justify-center text-gray-500">
         <Loader2 className="h-5 w-5 mr-2 animate-spin" /> Loading your portal&hellip;
       </div>
     );
@@ -289,10 +289,10 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
 
   if (view === 'email' || view === 'code') {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-8 md:p-10 max-w-lg mx-auto">
+      <div className="bg-white rounded-md shadow-sm border border-gray-100 p-8 md:p-10 max-w-lg mx-auto">
         {view === 'email' ? (
           <>
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">Sign in</h2>
+            <h2 className="font-serif text-2xl text-navy mb-2">Sign in</h2>
             <p className="text-gray-600 mb-6">
               Enter the email address you gave us and we&rsquo;ll send you a one-time code. No password needed.
             </p>
@@ -306,12 +306,12 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
+                className="w-full rounded-sm border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
               />
               <button
                 type="submit"
                 disabled={busy}
-                className="mt-5 w-full inline-flex items-center justify-center bg-accent-500 hover:bg-accent-600 disabled:opacity-60 text-white font-bold py-3.5 px-6 rounded-lg shadow transition"
+                className="mt-5 w-full inline-flex items-center justify-center bg-gold hover:bg-[#D3B783] disabled:opacity-60 text-navy font-bold py-3.5 px-6 rounded-sm shadow transition"
               >
                 {busy ? <Loader2 className="h-5 w-5 mr-2 animate-spin" /> : <Mail className="h-5 w-5 mr-2" />}
                 Send me a code
@@ -326,7 +326,7 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
           </>
         ) : (
           <>
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">Check your email</h2>
+            <h2 className="font-serif text-2xl text-navy mb-2">Check your email</h2>
             <p className="text-gray-600 mb-6">{codeHint}</p>
             <form onSubmit={verify} noValidate>
               <label htmlFor="portal-code" className="block text-sm font-semibold text-gray-700 mb-2">
@@ -341,12 +341,12 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
                 value={code}
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
                 autoFocus
-                className="w-full rounded-lg border border-gray-300 px-4 py-3 text-center text-2xl font-bold tracking-[0.5em] focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
+                className="w-full rounded-sm border border-gray-300 px-4 py-3 text-center text-2xl font-bold tracking-[0.5em] focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
               />
               <button
                 type="submit"
                 disabled={busy}
-                className="mt-5 w-full inline-flex items-center justify-center bg-accent-500 hover:bg-accent-600 disabled:opacity-60 text-white font-bold py-3.5 px-6 rounded-lg shadow transition"
+                className="mt-5 w-full inline-flex items-center justify-center bg-gold hover:bg-[#D3B783] disabled:opacity-60 text-navy font-bold py-3.5 px-6 rounded-sm shadow transition"
               >
                 {busy && <Loader2 className="h-5 w-5 mr-2 animate-spin" />}
                 Sign in
@@ -380,7 +380,7 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Hi {dashboard?.greeting || 'there'}</h2>
+          <h2 className="font-serif text-2xl text-navy">Hi {dashboard?.greeting || 'there'}</h2>
           <p className="text-gray-500">{eng.title}</p>
         </div>
         <div className="flex items-end gap-3">
@@ -390,7 +390,7 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
               <select
                 value={eng.id}
                 onChange={(e) => setEngagementId(e.target.value)}
-                className="rounded-lg border border-gray-300 px-3 py-2 text-base bg-white"
+                className="rounded-sm border border-gray-300 px-3 py-2 text-base bg-white"
               >
                 {engagements.map((x) => (
                   <option key={x.id} value={x.id}>{x.title}</option>
@@ -401,7 +401,7 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
           <button
             type="button"
             onClick={signOut}
-            className="inline-flex items-center text-sm font-semibold text-gray-600 hover:text-gray-900 border border-gray-300 rounded-lg px-3 py-2 bg-white"
+            className="inline-flex items-center text-sm font-semibold text-gray-600 hover:text-gray-900 border border-gray-300 rounded-sm px-3 py-2 bg-white"
           >
             <LogOut className="h-4 w-4 mr-1.5" /> Sign out
           </button>
@@ -409,9 +409,9 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
       </div>
 
       {/* Status */}
-      <section className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 md:p-8">
-        <h3 className="text-lg font-bold text-gray-900 mb-4">Where your return stands</h3>
-        <div className="rounded-lg bg-brand-50 border-l-4 border-brand-600 px-4 py-3 mb-5 font-medium text-brand-900">
+      <section className="bg-white rounded-md shadow-sm border border-gray-100 p-6 md:p-8">
+        <h3 className="font-serif text-xl text-navy mb-4">Where your return stands</h3>
+        <div className="rounded-sm bg-brand-50 border-l-4 border-brand-600 px-4 py-3 mb-5 font-medium text-brand-900">
           {eng.message}
         </div>
         <ol className="space-y-3">
@@ -423,9 +423,9 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
               <span
                 className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold mr-3 border-2 ${
                   s.state === 'done'
-                    ? 'bg-green-600 border-green-600 text-white'
+                    ? 'bg-navy border-navy text-white'
                     : s.state === 'current'
-                    ? 'border-accent-500 text-accent-600 bg-white'
+                    ? 'border-gold text-gold-dark bg-white'
                     : 'border-gray-300 text-gray-400 bg-white'
                 }`}
               >
@@ -439,8 +439,8 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
 
       {/* Documents from us */}
       {eng.documents.length > 0 && (
-        <section className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 md:p-8">
-          <h3 className="text-lg font-bold text-gray-900 mb-2">Documents from us</h3>
+        <section className="bg-white rounded-md shadow-sm border border-gray-100 p-6 md:p-8">
+          <h3 className="font-serif text-xl text-navy mb-2">Documents from us</h3>
           <ul className="divide-y divide-gray-100">
             {eng.documents.map((d) => (
               <li key={d.id} className="flex items-center justify-between gap-4 py-3">
@@ -455,7 +455,7 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
                   type="button"
                   onClick={() => download(eng, d.id)}
                   disabled={downloadingId === d.id}
-                  className="inline-flex items-center shrink-0 bg-brand-900 hover:bg-brand-800 disabled:opacity-60 text-white text-sm font-semibold px-4 py-2 rounded-lg"
+                  className="inline-flex items-center shrink-0 bg-brand-900 hover:bg-brand-800 disabled:opacity-60 text-white text-sm font-semibold px-4 py-2 rounded-sm"
                 >
                   {downloadingId === d.id ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <Download className="h-4 w-4 mr-1.5" />}
                   Download
@@ -467,13 +467,13 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
       )}
 
       {/* Upload */}
-      <section className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 md:p-8">
-        <h3 className="text-lg font-bold text-gray-900 mb-4">Upload your documents</h3>
+      <section className="bg-white rounded-md shadow-sm border border-gray-100 p-6 md:p-8">
+        <h3 className="font-serif text-xl text-navy mb-4">Upload your documents</h3>
         <div
           onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
           onDragLeave={() => setDragOver(false)}
           onDrop={(e) => { e.preventDefault(); setDragOver(false); addFiles(e.dataTransfer.files); }}
-          className={`rounded-xl border-2 border-dashed px-4 py-8 text-center transition ${
+          className={`rounded-md border-2 border-dashed px-4 py-8 text-center transition ${
             dragOver ? 'border-brand-600 bg-brand-50' : 'border-gray-300 bg-slate-50'
           }`}
         >
@@ -484,7 +484,7 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
             type="button"
             onClick={() => fileInput.current?.click()}
             disabled={uploading}
-            className="bg-brand-900 hover:bg-brand-800 text-white text-sm font-semibold px-5 py-2.5 rounded-lg"
+            className="bg-brand-900 hover:bg-brand-800 text-white text-sm font-semibold px-5 py-2.5 rounded-sm"
           >
             Choose files
           </button>
@@ -541,7 +541,7 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
             type="button"
             onClick={uploadAll}
             disabled={uploading}
-            className="mt-4 w-full inline-flex items-center justify-center bg-accent-500 hover:bg-accent-600 disabled:opacity-60 text-white font-bold py-3.5 px-6 rounded-lg shadow transition"
+            className="mt-4 w-full inline-flex items-center justify-center bg-gold hover:bg-[#D3B783] disabled:opacity-60 text-navy font-bold py-3.5 px-6 rounded-sm shadow transition"
           >
             {uploading && <Loader2 className="h-5 w-5 mr-2 animate-spin" />}
             Upload {readyCount} file{readyCount === 1 ? '' : 's'}
@@ -551,8 +551,8 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
       </section>
 
       {/* Uploaded files */}
-      <section className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 md:p-8">
-        <h3 className="text-lg font-bold text-gray-900 mb-2">Files you&rsquo;ve uploaded</h3>
+      <section className="bg-white rounded-md shadow-sm border border-gray-100 p-6 md:p-8">
+        <h3 className="font-serif text-xl text-navy mb-2">Files you&rsquo;ve uploaded</h3>
         {eng.uploads.length === 0 ? (
           <p className="text-sm text-gray-500 py-2">Nothing uploaded yet.</p>
         ) : (

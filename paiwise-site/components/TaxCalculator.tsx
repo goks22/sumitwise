@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Calculator, Info, Calendar, TrendingUp, Home, Briefcase, Landmark, Users, Receipt, ShieldCheck, DollarSign } from 'lucide-react';
+import { Info, Calendar, TrendingUp, Home, Briefcase, Landmark, Users, Receipt, ShieldCheck, DollarSign } from 'lucide-react';
 
 type FilingStatus = 'SINGLE' | 'MFJ' | 'HEAD_OF_HOUSEHOLD';
 
@@ -273,15 +273,14 @@ const TaxCalculator: React.FC<TaxCalculatorProps> = ({ onSchedule }) => {
 
   return (
     <div className="bg-slate-50 min-h-screen pb-20">
-      <div className="bg-brand-900 py-20 text-center text-white relative overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          <Calculator className="w-96 h-96 -bottom-20 -right-20 absolute rotate-12" />
-        </div>
-        <div className="relative z-10 max-w-4xl mx-auto px-4">
-          <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-4">Strategic Tax Estimator</h1>
-          <p className="text-brand-200 text-lg max-w-2xl mx-auto">
-            Input your 2025 financial profile below for a detailed liability breakdown. 
-            All capital gains are processed with preferential stacking logic.
+      <div className="bg-brand-900 py-20 text-white relative overflow-hidden">
+        <div aria-hidden="true" className="absolute inset-0 opacity-[0.07] bg-[linear-gradient(90deg,#fff_1px,transparent_1px),linear-gradient(#fff_1px,transparent_1px)] bg-[size:72px_72px]" />
+        <div className="relative z-10 mx-auto w-full max-w-site px-5 sm:px-8 pb-6">
+          <p className="eyebrow-on-dark">Resources</p>
+          <h1 className="heading-xl mt-4 text-white">Tax Estimator</h1>
+          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/75">
+            Enter your 2025 financial profile below for a projection of your federal tax liability. Capital gains are
+            calculated with preferential rate stacking.
           </p>
         </div>
       </div>
@@ -291,7 +290,7 @@ const TaxCalculator: React.FC<TaxCalculatorProps> = ({ onSchedule }) => {
           
           <div className="lg:col-span-8 space-y-10">
             {/* Filing Status */}
-            <div className="bg-white rounded-3xl shadow-xl border border-gray-100 p-8">
+            <div className="bg-white rounded-md shadow-xl border border-gray-100 p-8">
               <h2 className="text-xl font-bold text-gray-900 mb-8 flex items-center">
                 <Users className="mr-3 text-brand-600" /> 1. Personal Profile & Filing Status
               </h2>
@@ -305,7 +304,7 @@ const TaxCalculator: React.FC<TaxCalculatorProps> = ({ onSchedule }) => {
                     key={status.id}
                     type="button"
                     onClick={() => setForm(prev => ({ ...prev, filingStatus: status.id as FilingStatus }))}
-                    className={`py-5 px-6 rounded-2xl text-sm font-black border-2 transition-all duration-200 ${
+                    className={`py-5 px-6 rounded-md text-sm font-black border-2 transition-all duration-200 ${
                       form.filingStatus === status.id 
                         ? 'border-brand-500 bg-brand-50 text-brand-900 shadow-md ring-4 ring-brand-100' 
                         : 'border-gray-50 bg-gray-50/50 text-gray-500 hover:bg-white hover:border-gray-200'
@@ -319,7 +318,7 @@ const TaxCalculator: React.FC<TaxCalculatorProps> = ({ onSchedule }) => {
 
             {/* Comprehensive Income Entry */}
             <div className="space-y-8">
-              <div className="bg-white rounded-3xl shadow-xl border border-gray-100 p-8">
+              <div className="bg-white rounded-md shadow-xl border border-gray-100 p-8">
                 <h3 className="text-xl font-bold text-gray-900 mb-8 flex items-center"><Landmark className="mr-3 text-brand-600" /> Income & Basic Earnings</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                   <InputField label="Gross W-2 Wages" field="w2Income" value={getInputValue('w2Income')} onChange={handleInputChange} icon={DollarSign} />
@@ -330,17 +329,17 @@ const TaxCalculator: React.FC<TaxCalculatorProps> = ({ onSchedule }) => {
               </div>
 
               {/* Capital Gains Module */}
-              <div className="bg-brand-900 text-white rounded-3xl shadow-2xl p-8 relative overflow-hidden group">
+              <div className="bg-brand-900 text-white rounded-md shadow-2xl p-8 relative overflow-hidden group">
                 <div className="absolute top-0 right-0 p-4">
-                  <span className="text-[10px] bg-accent-500 text-white px-3 py-1.5 rounded-full font-black uppercase tracking-widest shadow-lg">Strategy Focus</span>
+                  <span className="text-[10px] bg-accent-500 text-navy px-3 py-1.5 rounded-full font-black uppercase tracking-widest shadow-lg">Strategy Focus</span>
                 </div>
                 <h3 className="text-xl font-bold mb-8 flex items-center text-brand-100"><TrendingUp className="mr-3 text-accent-500" /> Investment Capital Gains</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <div className="bg-white/10 p-6 rounded-2xl backdrop-blur-sm border border-white/10 group-hover:border-accent-500/50 transition-colors">
+                  <div className="bg-white/10 p-6 rounded-md backdrop-blur-sm border border-white/10 group-hover:border-accent-500/50 transition-colors">
                     <InputField label="Short-Term Gains" field="shortTermCapitalGains" value={getInputValue('shortTermCapitalGains')} onChange={handleInputChange} />
                     <p className="text-[10px] text-brand-300 mt-3 font-medium">Taxed at ordinary rates</p>
                   </div>
-                  <div className="bg-white/10 p-6 rounded-2xl backdrop-blur-sm border border-white/10 group-hover:border-accent-500/50 transition-colors">
+                  <div className="bg-white/10 p-6 rounded-md backdrop-blur-sm border border-white/10 group-hover:border-accent-500/50 transition-colors">
                     <InputField label="Long-Term Gains" field="longTermCapitalGains" value={getInputValue('longTermCapitalGains')} onChange={handleInputChange} />
                     <p className="text-[10px] text-accent-400 mt-3 font-bold uppercase tracking-widest">Preferential 0/15/20% rates applied</p>
                   </div>
@@ -348,7 +347,7 @@ const TaxCalculator: React.FC<TaxCalculatorProps> = ({ onSchedule }) => {
               </div>
 
               {/* Schedule C / Business */}
-              <div className="bg-white rounded-3xl shadow-xl border border-gray-100 p-8">
+              <div className="bg-white rounded-md shadow-xl border border-gray-100 p-8">
                 <h3 className="text-xl font-bold text-gray-900 mb-8 flex items-center"><Briefcase className="mr-3 text-brand-600" /> Business (Schedule C)</h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                   <InputField label="Gross Revenue" field="bizRevenue" value={getInputValue('bizRevenue')} onChange={handleInputChange} />
@@ -361,7 +360,7 @@ const TaxCalculator: React.FC<TaxCalculatorProps> = ({ onSchedule }) => {
               </div>
 
               {/* Schedule E / Rental */}
-              <div className="bg-white rounded-3xl shadow-xl border border-gray-100 p-8">
+              <div className="bg-white rounded-md shadow-xl border border-gray-100 p-8">
                 <h3 className="text-xl font-bold text-gray-900 mb-8 flex items-center"><Home className="mr-3 text-brand-600" /> Rental Property (Schedule E)</h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                   <InputField label="Total Rents" field="rentReceived" value={getInputValue('rentReceived')} onChange={handleInputChange} />
@@ -374,10 +373,10 @@ const TaxCalculator: React.FC<TaxCalculatorProps> = ({ onSchedule }) => {
               </div>
 
               {/* Deductions & Credits */}
-              <div className="bg-white rounded-3xl shadow-xl border border-gray-100 p-8">
+              <div className="bg-white rounded-md shadow-xl border border-gray-100 p-8">
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-10">
                   <h3 className="text-xl font-bold text-gray-900 flex items-center"><Receipt className="mr-3 text-brand-600" /> 2. Deductions & Credits</h3>
-                  <div className="bg-gray-100 p-1.5 rounded-2xl flex w-full md:w-auto">
+                  <div className="bg-gray-100 p-1.5 rounded-md flex w-full md:w-auto">
                     <button 
                       type="button"
                       onClick={() => setForm(p => ({...p, deductionType: 'STANDARD'}))} 
@@ -398,7 +397,7 @@ const TaxCalculator: React.FC<TaxCalculatorProps> = ({ onSchedule }) => {
                 {form.deductionType === 'ITEMIZED' ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8 animate-fade-in mb-10">
                     <InputField label="Mortgage Interest" field="itemizedMortgage" value={getInputValue('itemizedMortgage')} onChange={handleInputChange} />
-                    <div className="bg-blue-50/50 p-5 rounded-2xl border border-blue-100">
+                    <div className="bg-blue-50/50 p-5 rounded-md border border-blue-100">
                       <InputField label="SALT (Taxes Paid)" field="itemizedSALT" value={getInputValue('itemizedSALT')} onChange={handleInputChange} />
                       <div className="mt-3 flex items-center text-[10px] text-blue-700 font-black uppercase tracking-tighter">
                         <Info className="w-3 h-3 mr-1.5 shrink-0" />
@@ -409,7 +408,7 @@ const TaxCalculator: React.FC<TaxCalculatorProps> = ({ onSchedule }) => {
                     <InputField label="Other Items" field="itemizedOther" value={getInputValue('itemizedOther')} onChange={handleInputChange} />
                   </div>
                 ) : (
-                  <div className="bg-brand-50/50 p-8 rounded-2xl border-2 border-dashed border-brand-200 text-center mb-10">
+                  <div className="bg-brand-50/50 p-8 rounded-md border-2 border-dashed border-brand-200 text-center mb-10">
                     <p className="text-brand-900 font-black text-xs uppercase tracking-widest mb-2 opacity-60">Automatic Deduction Applied</p>
                     <p className="text-3xl font-black text-brand-900">${STANDARD_DEDUCTION_2025[form.filingStatus].toLocaleString()}</p>
                   </div>
@@ -425,7 +424,7 @@ const TaxCalculator: React.FC<TaxCalculatorProps> = ({ onSchedule }) => {
 
           {/* Sticky Breakdown Sidebar */}
           <div className="lg:col-span-4">
-            <div className="bg-white rounded-3xl shadow-2xl border border-gray-100 p-8 sticky top-24 overflow-hidden transform transition hover:shadow-brand-100/50">
+            <div className="bg-white rounded-md shadow-2xl border border-gray-100 p-8 sticky top-24 overflow-hidden transform transition hover:shadow-brand-100/50">
               <div className="absolute top-0 left-0 w-full h-3 bg-gradient-to-r from-brand-600 via-brand-500 to-accent-500"></div>
               
               <h3 className="text-2xl font-black text-gray-900 mb-8 tracking-tighter">Tax Summary</h3>
@@ -460,11 +459,11 @@ const TaxCalculator: React.FC<TaxCalculatorProps> = ({ onSchedule }) => {
                 </div>
 
                 <div className="grid grid-cols-2 gap-4 my-8">
-                  <div className="bg-brand-900 text-white rounded-2xl p-4 text-center">
+                  <div className="bg-brand-900 text-white rounded-md p-4 text-center">
                     <div className="text-[9px] uppercase font-black tracking-widest opacity-60 mb-1">Effective</div>
                     <div className="text-xl font-black">{result?.effectiveRate.toFixed(1)}%</div>
                   </div>
-                  <div className="bg-accent-500 text-white rounded-2xl p-4 text-center shadow-lg shadow-accent-500/20">
+                  <div className="bg-accent-500 text-navy rounded-md p-4 text-center shadow-lg shadow-accent-500/20">
                     <div className="text-[9px] uppercase font-black tracking-widest opacity-60 mb-1">Marginal</div>
                     <div className="text-xl font-black">{result?.marginalRate.toFixed(0)}%</div>
                   </div>
@@ -473,14 +472,14 @@ const TaxCalculator: React.FC<TaxCalculatorProps> = ({ onSchedule }) => {
                 <button 
                   type="button"
                   onClick={onSchedule}
-                  className="w-full bg-brand-900 hover:bg-brand-800 text-white font-black py-5 rounded-2xl shadow-xl shadow-brand-900/20 transition-all hover:scale-[1.03] active:scale-95 flex items-center justify-center space-x-3"
+                  className="w-full bg-brand-900 hover:bg-brand-800 text-white font-black py-5 rounded-md shadow-xl shadow-brand-900/20 transition-all hover:scale-[1.03] active:scale-95 flex items-center justify-center space-x-3"
                 >
                   <Calendar className="w-6 h-6 text-accent-500" />
                   <span className="tracking-tight text-lg">SCHEDULE A TAX REVIEW</span>
                 </button>
 
                 <div className="mt-10 space-y-6">
-                  <div className="bg-amber-50 p-5 rounded-2xl border border-amber-100 text-[11px] text-amber-800 leading-relaxed font-medium italic flex">
+                  <div className="bg-amber-50 p-5 rounded-md border border-amber-100 text-[11px] text-amber-800 leading-relaxed font-medium italic flex">
                     <Info className="w-5 h-5 mr-3 shrink-0 mt-0.5 text-amber-500" />
                     <p>Includes dynamic SALT phase-outs and 2025 IRS stacking rules. This model utilizes preferential rates for LTCG based on your specific income layer.</p>
                   </div>
