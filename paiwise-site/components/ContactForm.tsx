@@ -1,157 +1,83 @@
 import React, { useState } from 'react';
-import { Send, CheckCircle, AlertCircle } from 'lucide-react';
+import { CheckCircle2, Send } from 'lucide-react';
+import { FIRM, SERVICES } from '../lib/site';
+
+// Opens the visitor's own email app with the message filled in.
+// Nothing typed here is stored or sent by the website itself.
+
+const field =
+  'mt-2 block w-full rounded-sm border border-[#CBD2DB] bg-white px-4 py-3 text-charcoal placeholder:text-muted/70 focus:border-navy focus:outline-none focus:ring-1 focus:ring-navy';
 
 const ContactForm: React.FC = () => {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    service: 'General Inquiry',
-    message: ''
-  });
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const [form, setForm] = useState({ name: '', email: '', phone: '', service: 'General inquiry', message: '' });
+  const [sent, setSent] = useState(false);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
-  };
+  const update = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
+    setForm({ ...form, [e.target.name]: e.target.value });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    setStatus('submitting');
-    
-    // Construct mailto link
-    const subject = encodeURIComponent(`Tax Inquiry from ${formData.name}: ${formData.service}`);
+    const subject = encodeURIComponent(`Inquiry from ${form.name}: ${form.service}`);
     const body = encodeURIComponent(
-      `SumitWise Contact Form Submission\n` +
-      `--------------------------------\n` +
-      `Name: ${formData.name}\n` +
-      `Email: ${formData.email}\n` +
-      `Phone: ${formData.phone}\n` +
-      `Service: ${formData.service}\n\n` +
-      `Message:\n${formData.message}`
+      `Name: ${form.name}\nEmail: ${form.email}\nPhone: ${form.phone}\nService: ${form.service}\n\n${form.message}`
     );
-    
-    // Trigger mail client to contact@sumitwise.com
-    window.location.href = `mailto:contact@sumitwise.com?subject=${subject}&body=${body}`;
-
-    // Show success state on UI
-    setTimeout(() => {
-      setStatus('success');
-    }, 1000);
+    window.location.href = `mailto:${FIRM.email}?subject=${subject}&body=${body}`;
+    setSent(true);
   };
 
-  if (status === 'success') {
+  if (sent) {
     return (
-      <div className="bg-green-50 border border-green-200 rounded-xl p-8 text-center animate-fade-in">
-        <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-green-100 mb-6">
-          <CheckCircle className="h-8 w-8 text-green-600" />
-        </div>
-        <h3 className="text-2xl font-bold text-gray-900 mb-2">Message Prepared!</h3>
-        <p className="text-gray-600 mb-6">
-          Your default email client should have opened to send your message to <strong>contact@sumitwise.com</strong>. If it didn't open, please email us directly.
+      <div className="card p-10 text-center" role="status">
+        <CheckCircle2 className="mx-auto h-10 w-10 text-gold-dark" strokeWidth={1.4} aria-hidden="true" />
+        <h3 className="mt-5 font-serif text-2xl text-navy">Your message is ready to send</h3>
+        <p className="mx-auto mt-3 max-w-md text-muted">
+          Your email app should have opened with your message to <strong className="text-charcoal">{FIRM.email}</strong>.
+          If it didn&rsquo;t, email or call us directly.
         </p>
-        <button 
-          onClick={() => setStatus('idle')}
-          className="text-brand-600 hover:text-brand-800 font-medium underline"
-        >
-          Send another message
+        <button type="button" onClick={() => setSent(false)} className="link-arrow mt-6">
+          Write another message
         </button>
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-md p-6 sm:p-10 border border-gray-100">
-      <h3 className="text-2xl font-bold text-gray-900 mb-6">Get in Touch</h3>
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
-            <input
-              type="text"
-              name="name"
-              id="name"
-              required
-              value={formData.name}
-              onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition"
-              placeholder="John Doe"
-            />
-          </div>
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
-            <input
-              type="email"
-              name="email"
-              id="email"
-              required
-              value={formData.email}
-              onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition"
-              placeholder="john@example.com"
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1">Phone Number (Optional)</label>
-            <input
-              type="tel"
-              name="phone"
-              id="phone"
-              value={formData.phone}
-              onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition"
-              placeholder="(571) 000-0000"
-            />
-          </div>
-          <div>
-            <label htmlFor="service" className="block text-sm font-medium text-gray-700 mb-1">Service Needed</label>
-            <select
-              name="service"
-              id="service"
-              value={formData.service}
-              onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition bg-white"
-            >
-              <option value="General Inquiry">General Inquiry</option>
-              <option value="Individual Tax">Individual Tax Preparation &amp; Planning</option>
-              <option value="Business Tax">Business Tax Preparation &amp; Planning</option>
-              <option value="Bookkeeping">Bookkeeping</option>
-              <option value="Payroll">Payroll</option>
-              <option value="CFO Services">CFO Services</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-1">Message</label>
-          <textarea
-            name="message"
-            id="message"
-            rows={4}
-            required
-            value={formData.message}
-            onChange={handleChange}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition"
-            placeholder="How can we help you today?"
-          ></textarea>
-        </div>
-
-        <button
-          type="submit"
-          disabled={status === 'submitting'}
-          className={`w-full flex items-center justify-center py-3 px-6 border border-transparent rounded-lg shadow-sm text-base font-medium text-white bg-brand-600 hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500 transition ${status === 'submitting' ? 'opacity-70 cursor-not-allowed' : ''}`}
-        >
-          {status === 'submitting' ? 'Preparing Email...' : 'Send Message'}
-          {!status.includes('submitting') && <Send className="ml-2 h-5 w-5" />}
-        </button>
-      </form>
-    </div>
+    <form onSubmit={submit} className="card p-8 md:p-10">
+      <h2 className="heading-md">Send us a message</h2>
+      <p className="mt-2 text-sm text-muted">
+        Please don&rsquo;t include Social Security numbers or tax documents. Share documents through the Client Portal.
+      </p>
+      <div className="mt-8 grid gap-6 md:grid-cols-2">
+        <label className="block text-sm font-medium text-charcoal">
+          Full name
+          <input name="name" required autoComplete="name" value={form.name} onChange={update} className={field} />
+        </label>
+        <label className="block text-sm font-medium text-charcoal">
+          Email address
+          <input name="email" type="email" required autoComplete="email" value={form.email} onChange={update} className={field} />
+        </label>
+        <label className="block text-sm font-medium text-charcoal">
+          Phone <span className="font-normal text-muted">(optional)</span>
+          <input name="phone" type="tel" autoComplete="tel" value={form.phone} onChange={update} className={field} />
+        </label>
+        <label className="block text-sm font-medium text-charcoal">
+          Service of interest
+          <select name="service" value={form.service} onChange={update} className={field}>
+            <option>General inquiry</option>
+            {SERVICES.map((s) => (
+              <option key={s.id}>{s.title}</option>
+            ))}
+          </select>
+        </label>
+        <label className="block text-sm font-medium text-charcoal md:col-span-2">
+          How can we help?
+          <textarea name="message" required rows={5} value={form.message} onChange={update} className={field} />
+        </label>
+      </div>
+      <button type="submit" className="btn-navy mt-8 px-7 py-3.5">
+        Send message <Send className="h-4 w-4" aria-hidden="true" />
+      </button>
+    </form>
   );
 };
 

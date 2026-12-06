@@ -1,36 +1,50 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: [
-    "./index.html",
-    "./**/*.{js,ts,jsx,tsx}",
-  ],
+  content: ['./index.html', './*.{ts,tsx}', './components/**/*.{ts,tsx}', './pages/**/*.{ts,tsx}', './lib/**/*.{ts,tsx}'],
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
+        sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+        serif: ['"Playfair Display"', 'Georgia', 'Cambria', 'serif'],
       },
       colors: {
+        // SumitWise brand palette
+        navy: { DEFAULT: '#10243A', deep: '#0B1A2B' },
+        slateblue: '#1E3A52',
+        gold: { DEFAULT: '#C5A46D', light: '#E8DCC4', soft: '#F4EDE0', dark: '#86662F' },
+        ivory: '#F8F7F4',
+        charcoal: '#25313C',
+        muted: '#5E6D81', // brand gray #64748B, darkened slightly for AA contrast on ivory
+        line: '#E5E2DA',
+
+        // Aliases used by the tax estimator and portal screens
         brand: {
-          50: '#f0f5ff',
-          100: '#dde7fd',
-          200: '#c2d4fb',
-          300: '#94b3f7',
-          400: '#5f88ef',
-          500: '#3a66e3',
-          600: '#2a4fcc',
-          700: '#223fa5',
-          800: '#1d3482',
-          900: '#14275f',
-          950: '#0b173b',
+          50: '#F8F7F4',
+          100: '#EFECE5',
+          200: '#E5E2DA',
+          300: '#C9CED6',
+          400: '#94A3B8',
+          500: '#64748B',
+          600: '#1E3A52',
+          700: '#1E3A52',
+          800: '#1E3A52',
+          900: '#10243A',
+          950: '#0B1A2B',
         },
         accent: {
-          50: '#eef7ff',
-          100: '#d8ecff',
-          500: '#2684ff',
-          600: '#1769d6',
-        }
-      }
+          50: '#FBF8F2',
+          100: '#F4EDE0',
+          500: '#C5A46D',
+          600: '#B08F57',
+        },
+      },
+      maxWidth: {
+        site: '76rem',
+      },
+      letterSpacing: {
+        eyebrow: '0.16em',
+      },
     },
   },
   plugins: [],
-}
+};

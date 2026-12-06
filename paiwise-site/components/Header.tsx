@@ -1,115 +1,191 @@
-import React, { useState } from 'react';
-import { Tab } from '../types';
-import { Menu, X, Calculator, Lock } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowRight, ChevronDown, Lock, Menu, X } from 'lucide-react';
+import { Link, useRouter } from '../lib/router';
+import { SERVICES } from '../lib/site';
+import { Logo } from './ui';
 
-interface HeaderProps {
-  activeTab: Tab;
-  onTabChange: (tab: Tab) => void;
-}
+const NAV = [
+  { label: 'Home', to: '/' },
+  { label: 'About Us', to: '/about' },
+  { label: 'Services', to: '/services', mega: true },
+  { label: 'Resources', to: '/resources' },
+  { label: 'FAQs', to: '/faq' },
+  { label: 'Contact Us', to: '/contact' },
+];
 
-const Header: React.FC<HeaderProps> = ({ activeTab, onTabChange }) => {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+const isActive = (path: string, to: string) =>
+  to === '/' ? path === '/' : path === to || (to === '/resources' && path === '/tax-estimator');
 
-  const navItems = [
-    { label: 'Home', value: Tab.HOME },
-    { label: 'Services', value: Tab.SERVICES },
-    { label: 'About Us', value: Tab.ABOUT },
-    { label: 'Tax Estimator', value: Tab.CALCULATOR },
-    { label: 'FAQ', value: Tab.FAQ },
-    { label: 'Contact Us', value: Tab.CONTACT },
-  ];
+const Header: React.FC = () => {
+  const { path } = useRouter();
+  const [megaOpen, setMegaOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileServices, setMobileServices] = useState(false);
+  const megaRef = useRef<HTMLDivElement>(null);
+  const closeTimer = useRef<number | undefined>(undefined);
+  const hoverOpenedAt = useRef(0);
+
+  // Close menus when the page changes.
+  useEffect(() => {
+    setMegaOpen(false);
+    setMobileOpen(false);
+  }, [path]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { setMegaOpen(false); setMobileOpen(false); }
+    };
+    const onClick = (e: MouseEvent) => {
+      if (megaRef.current && !megaRef.current.contains(e.target as Node)) setMegaOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onClick);
+    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('mousedown', onClick); };
+  }, []);
+
+  const openMega = () => {
+    window.clearTimeout(closeTimer.current);
+    if (!megaOpen) hoverOpenedAt.current = Date.now();
+    setMegaOpen(true);
+  };
+  // A click right after hovering open should keep the menu open, not close it.
+  const toggleMega = () => {
+    if (Date.now() - hoverOpenedAt.current < 600) { setMegaOpen(true); return; }
+    setMegaOpen((o) => !o);
+  };
+  const closeMegaSoon = () => { closeTimer.current = window.setTimeout(() => setMegaOpen(false), 150); };
+
+  const navLink = (active: boolean) =>
+    `relative py-2 text-[0.9rem] font-medium transition-colors ${
+      active ? 'text-white after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:bg-gold' : 'text-white/80 hover:text-white'
+    }`;
 
   return (
-    <header className="bg-brand-900 text-white sticky top-0 z-50 shadow-lg">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-20">
-          {/* Logo */}
-          <div 
-            className="flex items-center space-x-3 cursor-pointer min-w-0" 
-            onClick={() => onTabChange(Tab.HOME)}
-          >
-            <div className="bg-accent-500 p-2 rounded-lg shrink-0">
-              <Calculator className="h-6 w-6 text-white" />
-            </div>
-            <div className="flex flex-col min-w-0">
-              <h1 className="text-xl md:text-2xl font-extrabold leading-none tracking-tight">SumitWise</h1>
-              <span className="text-[11px] md:text-xs text-brand-200 mt-1 leading-tight">Accounting and Consulting LLC</span>
-            </div>
-          </div>
+    <header className="sticky top-0 z-50 bg-navy/[0.98] text-white shadow-[0_1px_0_rgba(255,255,255,0.06)] backdrop-blur">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:bg-gold focus:px-4 focus:py-2 focus:text-navy">
+        Skip to content
+      </a>
+      <div className="container-site flex h-20 items-center justify-between gap-6">
+        <Link to="/" aria-label="SumitWise Accounting and Consulting, home" className="shrink-0">
+          <Logo />
+        </Link>
 
-          {/* Desktop/Tablet Navigation - visible from small screens up to ensure it doesn't disappear */}
-          <nav className="hidden xl:flex items-center space-x-7 ml-6">
-            {navItems.map((item) => (
-              <button
-                key={item.value}
-                onClick={() => onTabChange(item.value)}
-                className={`text-sm font-semibold transition-colors duration-200 whitespace-nowrap py-2 border-b-2 ${
-                  activeTab === item.value
-                    ? 'text-accent-500 border-accent-500'
-                    : 'text-gray-100 border-transparent hover:text-white hover:border-gray-400'
-                }`}
-              >
+        <nav aria-label="Main" className="hidden items-center gap-6 lg:flex xl:gap-8">
+          {NAV.map((item) =>
+            item.mega ? (
+              <div key={item.to} ref={megaRef} className="relative" onMouseEnter={openMega} onMouseLeave={closeMegaSoon}>
+                <button
+                  type="button"
+                  aria-expanded={megaOpen}
+                  aria-controls="services-menu"
+                  onClick={toggleMega}
+                  className={`${navLink(isActive(path, item.to))} inline-flex items-center gap-1`}
+                >
+                  {item.label}
+                  <ChevronDown className={`h-4 w-4 transition-transform ${megaOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+                </button>
+                <div
+                  id="services-menu"
+                  hidden={!megaOpen}
+                  className="absolute left-1/2 top-full w-[46rem] -translate-x-1/2 pt-4"
+                >
+                  <div className="rounded-md border border-line bg-white p-6 text-charcoal shadow-xl">
+                    <ul className="grid grid-cols-2 gap-x-6 gap-y-1">
+                      {SERVICES.map((s) => (
+                        <li key={s.id}>
+                          <Link
+                            to={`/services#${s.id}`}
+                            className="group flex gap-3 rounded-sm p-3 hover:bg-ivory focus:bg-ivory"
+                          >
+                            <s.icon className="mt-0.5 h-5 w-5 shrink-0 text-gold-dark" strokeWidth={1.5} aria-hidden="true" />
+                            <span>
+                              <span className="block text-sm font-semibold text-navy">{s.title}</span>
+                              <span className="mt-0.5 block text-xs leading-relaxed text-muted">{s.short}</span>
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                      <li className="flex items-center p-3">
+                        <Link to="/services" className="link-arrow">
+                          All services <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        </Link>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <Link key={item.to} to={item.to} className={navLink(isActive(path, item.to))} aria-current={isActive(path, item.to) ? 'page' : undefined}>
                 {item.label}
-              </button>
-            ))}
-            <button
-              onClick={() => onTabChange(Tab.PORTAL)}
-              className={`inline-flex items-center text-sm font-semibold whitespace-nowrap px-4 py-2 rounded-lg border transition-colors duration-200 ${
-                activeTab === Tab.PORTAL
-                  ? 'bg-accent-500 border-accent-500 text-white'
-                  : 'border-accent-500 text-accent-500 hover:bg-accent-500 hover:text-white'
-              }`}
-            >
-              <Lock className="h-4 w-4 mr-1.5" />
-              Client Portal
-            </button>
-          </nav>
+              </Link>
+            )
+          )}
+          <Link to="/portal" className="btn-gold ml-2 px-5 py-2.5" aria-current={path === '/portal' ? 'page' : undefined}>
+            <Lock className="h-4 w-4" aria-hidden="true" /> Client Portal
+          </Link>
+        </nav>
 
-          {/* Mobile Menu Button - Only show on very small screens */}
-          <div className="xl:hidden">
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="text-gray-200 hover:text-white focus:outline-none p-2"
-              aria-label="Toggle navigation"
-            >
-              {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-            </button>
-          </div>
-        </div>
+        <button
+          type="button"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-sm text-white lg:hidden"
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-menu"
+          aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+          onClick={() => setMobileOpen((o) => !o)}
+        >
+          {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+        </button>
       </div>
 
-      {/* Mobile Navigation Dropdown */}
-      {isMobileMenuOpen && (
-        <div className="xl:hidden bg-brand-800 border-t border-brand-700 shadow-xl">
-          <div className="px-2 pt-2 pb-3 space-y-1">
-            {navItems.map((item) => (
-              <button
-                key={item.value}
-                onClick={() => {
-                  onTabChange(item.value);
-                  setIsMobileMenuOpen(false);
-                }}
-                className={`block w-full text-left px-4 py-3 rounded-md text-base font-medium ${
-                  activeTab === item.value
-                    ? 'bg-brand-900 text-accent-500'
-                    : 'text-gray-100 hover:bg-brand-700'
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-            <button
-              onClick={() => {
-                onTabChange(Tab.PORTAL);
-                setIsMobileMenuOpen(false);
-              }}
-              className="flex items-center w-full text-left px-4 py-3 rounded-md text-base font-semibold bg-accent-500 text-white hover:bg-accent-600"
-            >
-              <Lock className="h-4 w-4 mr-2" />
-              Client Portal
-            </button>
-          </div>
-        </div>
+      {mobileOpen && (
+        <nav id="mobile-menu" aria-label="Mobile" className="max-h-[calc(100vh-5rem)] overflow-y-auto border-t border-white/10 bg-navy lg:hidden">
+          <ul className="container-site py-4">
+            {NAV.map((item) =>
+              item.mega ? (
+                <li key={item.to} className="border-b border-white/10">
+                  <button
+                    type="button"
+                    aria-expanded={mobileServices}
+                    onClick={() => setMobileServices((o) => !o)}
+                    className="flex w-full items-center justify-between py-3.5 text-left font-medium text-white"
+                  >
+                    Services
+                    <ChevronDown className={`h-5 w-5 transition-transform ${mobileServices ? 'rotate-180' : ''}`} aria-hidden="true" />
+                  </button>
+                  {mobileServices && (
+                    <ul className="pb-3 pl-3">
+                      {SERVICES.map((s) => (
+                        <li key={s.id}>
+                          <Link to={`/services#${s.id}`} className="block py-2 text-sm text-white/80 hover:text-gold">
+                            {s.title}
+                          </Link>
+                        </li>
+                      ))}
+                      <li>
+                        <Link to="/services" className="block py-2 text-sm font-semibold text-gold">All services</Link>
+                      </li>
+                    </ul>
+                  )}
+                </li>
+              ) : (
+                <li key={item.to} className="border-b border-white/10">
+                  <Link
+                    to={item.to}
+                    className={`block py-3.5 font-medium ${isActive(path, item.to) ? 'text-gold' : 'text-white'}`}
+                    aria-current={isActive(path, item.to) ? 'page' : undefined}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              )
+            )}
+            <li className="pt-5">
+              <Link to="/portal" className="btn-gold w-full py-3.5">
+                <Lock className="h-4 w-4" aria-hidden="true" /> Client Portal
+              </Link>
+            </li>
+          </ul>
+        </nav>
       )}
     </header>
   );
