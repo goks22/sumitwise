@@ -11,7 +11,7 @@ import {
 import { CONTACT_PHONE } from '../config';
 
 // Keeps the sign-in for this browser tab only; closing the tab signs the client out.
-const SESSION_KEY = 'paiwise-portal-session';
+const SESSION_KEY = 'sumitwise-portal-session';
 
 type View = 'email' | 'code' | 'dashboard';
 type Notice = { kind: 'info' | 'error' | 'success'; text: string } | null;

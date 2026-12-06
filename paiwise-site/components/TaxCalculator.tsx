@@ -476,7 +476,7 @@ const TaxCalculator: React.FC<TaxCalculatorProps> = ({ onSchedule }) => {
                   className="w-full bg-brand-900 hover:bg-brand-800 text-white font-black py-5 rounded-2xl shadow-xl shadow-brand-900/20 transition-all hover:scale-[1.03] active:scale-95 flex items-center justify-center space-x-3"
                 >
                   <Calendar className="w-6 h-6 text-accent-500" />
-                  <span className="tracking-tight text-lg">SCHEDULE CPA REVIEW</span>
+                  <span className="tracking-tight text-lg">SCHEDULE A TAX REVIEW</span>
                 </button>
 
                 <div className="mt-10 space-y-6">

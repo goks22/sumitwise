@@ -72,7 +72,7 @@ const ClientPortal: React.FC = () => {
                   emailed you to add your files at any time.
                 </p>
                 <p className="text-gray-600">
-                  Can&rsquo;t find your link, or new to PaiWise? Request one and we&rsquo;ll send it within one
+                  Can&rsquo;t find your link, or new to SumitWise? Request one and we&rsquo;ll send it within one
                   business day.
                 </p>
               </div>

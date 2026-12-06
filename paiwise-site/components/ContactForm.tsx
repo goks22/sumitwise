@@ -25,7 +25,7 @@ const ContactForm: React.FC = () => {
     // Construct mailto link
     const subject = encodeURIComponent(`Tax Inquiry from ${formData.name}: ${formData.service}`);
     const body = encodeURIComponent(
-      `PaiWise Contact Form Submission\n` +
+      `SumitWise Contact Form Submission\n` +
       `--------------------------------\n` +
       `Name: ${formData.name}\n` +
       `Email: ${formData.email}\n` +
@@ -119,10 +119,11 @@ const ContactForm: React.FC = () => {
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition bg-white"
             >
               <option value="General Inquiry">General Inquiry</option>
-              <option value="Personal Tax Prep">Personal Tax Preparation</option>
-              <option value="Business Tax Prep">Business Tax Preparation</option>
-              <option value="Bookkeeping">Bookkeeping & Payroll</option>
-              <option value="IRS Resolution">IRS Audit Resolution</option>
+              <option value="Individual Tax">Individual Tax Preparation &amp; Planning</option>
+              <option value="Business Tax">Business Tax Preparation &amp; Planning</option>
+              <option value="Bookkeeping">Bookkeeping</option>
+              <option value="Payroll">Payroll</option>
+              <option value="CFO Services">CFO Services</option>
             </select>
           </div>
         </div>

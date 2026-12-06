@@ -12,8 +12,10 @@ const Header: React.FC<HeaderProps> = ({ activeTab, onTabChange }) => {
 
   const navItems = [
     { label: 'Home', value: Tab.HOME },
+    { label: 'Services', value: Tab.SERVICES },
     { label: 'About Us', value: Tab.ABOUT },
     { label: 'Tax Estimator', value: Tab.CALCULATOR },
+    { label: 'FAQ', value: Tab.FAQ },
     { label: 'Contact Us', value: Tab.CONTACT },
   ];
 
@@ -23,20 +25,20 @@ const Header: React.FC<HeaderProps> = ({ activeTab, onTabChange }) => {
         <div className="flex justify-between items-center h-20">
           {/* Logo */}
           <div 
-            className="flex items-center space-x-3 cursor-pointer shrink-0" 
+            className="flex items-center space-x-3 cursor-pointer min-w-0" 
             onClick={() => onTabChange(Tab.HOME)}
           >
             <div className="bg-accent-500 p-2 rounded-lg shrink-0">
               <Calculator className="h-6 w-6 text-white" />
             </div>
-            <div className="flex flex-col">
-              <h1 className="text-lg md:text-xl font-bold leading-tight">PaiWise Accounting & Tax LLC</h1>
-              <span className="text-[10px] md:text-xs text-brand-200 mt-0.5 leading-tight">CPA firm registered with Virginia Board of Accountancy</span>
+            <div className="flex flex-col min-w-0">
+              <h1 className="text-xl md:text-2xl font-extrabold leading-none tracking-tight">SumitWise</h1>
+              <span className="text-[11px] md:text-xs text-brand-200 mt-1 leading-tight">Accounting and Consulting LLC</span>
             </div>
           </div>
 
           {/* Desktop/Tablet Navigation - visible from small screens up to ensure it doesn't disappear */}
-          <nav className="hidden sm:flex items-center space-x-3 md:space-x-5 lg:space-x-8">
+          <nav className="hidden xl:flex items-center space-x-7 ml-6">
             {navItems.map((item) => (
               <button
                 key={item.value}
@@ -64,7 +66,7 @@ const Header: React.FC<HeaderProps> = ({ activeTab, onTabChange }) => {
           </nav>
 
           {/* Mobile Menu Button - Only show on very small screens */}
-          <div className="sm:hidden">
+          <div className="xl:hidden">
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className="text-gray-200 hover:text-white focus:outline-none p-2"
@@ -78,7 +80,7 @@ const Header: React.FC<HeaderProps> = ({ activeTab, onTabChange }) => {
 
       {/* Mobile Navigation Dropdown */}
       {isMobileMenuOpen && (
-        <div className="sm:hidden bg-brand-800 border-t border-brand-700 shadow-xl">
+        <div className="xl:hidden bg-brand-800 border-t border-brand-700 shadow-xl">
           <div className="px-2 pt-2 pb-3 space-y-1">
             {navItems.map((item) => (
               <button
