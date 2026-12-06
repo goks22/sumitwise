@@ -15,7 +15,7 @@ import {
 import { CLIENT_PORTAL_URL, CONTACT_EMAIL, CONTACT_PHONE } from '../config';
 
 const steps = [
-  { icon: Upload, title: 'You upload your documents', text: 'Share your tax documents through your secure upload link.' },
+  { icon: Upload, title: 'You upload your documents', text: 'Upload your tax documents securely through the Client Portal.' },
   { icon: FileText, title: 'We prepare your draft', text: 'Our team reviews everything and prepares your return.' },
   { icon: ClipboardCheck, title: 'You review the draft', text: 'We share the draft with you and answer any questions.' },
   { icon: PenLine, title: 'You e-sign the authorization', text: 'You sign IRS Form 8879 so we can e-file on your behalf.' },
@@ -37,9 +37,9 @@ const checklist = [
 
 const requestLinkHref =
   `mailto:${CONTACT_EMAIL}` +
-  `?subject=${encodeURIComponent('Request for secure upload link')}` +
+  `?subject=${encodeURIComponent('Client Portal access request')}` +
   `&body=${encodeURIComponent(
-    'Hello,\n\nPlease send me my secure upload link.\n\nName:\nTax year:\nPhone:\n\n(Please do not include your SSN or attach tax documents to this email.)\n'
+    'Hello,\n\nPlease set up my Client Portal access.\n\nName:\nTax year:\nPhone:\n\n(Please do not include your SSN or attach tax documents to this email.)\n'
   )}`;
 
 const ClientPortal: React.FC = () => {
@@ -62,9 +62,11 @@ const ClientPortal: React.FC = () => {
         <section className="bg-white rounded-xl shadow-sm border border-gray-100 p-8 md:p-10">
           {portalLive ? (
             <div className="text-center">
-              <h2 className="text-2xl font-bold text-gray-900 mb-3">Log in to upload your documents</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-3">Sign in to upload your documents</h2>
               <p className="text-gray-600 mb-8 max-w-xl mx-auto">
-                Enter your email address and we&rsquo;ll send you a one-time code. No password needed.
+                Enter the email address you gave us and we&rsquo;ll send you a one-time code. No password needed.
+                Once you&rsquo;re in, you can upload documents, check your return&rsquo;s progress and download your
+                draft and final return.
               </p>
               <a
                 href={CLIENT_PORTAL_URL}
@@ -73,6 +75,13 @@ const ClientPortal: React.FC = () => {
                 Open Client Portal
                 <ArrowRight className="ml-2 h-5 w-5" />
               </a>
+              <p className="text-sm text-gray-500 mt-6">
+                New client, or using a different email address?{' '}
+                <a href={requestLinkHref} className="text-brand-700 font-semibold underline">
+                  Email us
+                </a>{' '}
+                or call {CONTACT_PHONE} and we&rsquo;ll set up your access.
+              </p>
             </div>
           ) : (
             <div className="grid md:grid-cols-2 gap-8 items-center">
@@ -148,7 +157,7 @@ const ClientPortal: React.FC = () => {
             </div>
             <ul className="space-y-3 text-sm text-gray-300">
               <li>Your folder is private: only you and our team can see it.</li>
-              <li>Please don&rsquo;t email tax documents or your Social Security number. Use your upload link instead.</li>
+              <li>Please don&rsquo;t email tax documents or your Social Security number. Upload them through the Client Portal instead.</li>
               <li>We will never ask for your bank or IRS passwords.</li>
               <li>If you receive a message claiming to be from us that seems unusual, call us at {CONTACT_PHONE} before responding.</li>
             </ul>
