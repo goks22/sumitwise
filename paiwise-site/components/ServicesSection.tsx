@@ -97,7 +97,7 @@ const ServicesSection: React.FC<ServicesSectionProps> = ({ onContact }) => {
             Tax, Books, Payroll and CFO Support in One Place
           </p>
           <p className="mt-4 max-w-2xl text-xl text-gray-500 mx-auto">
-            Year-round help for individuals and growing businesses, all handled by our team in the United States.
+            Year-round help for individuals and growing businesses, from one team that knows your whole picture.
           </p>
         </div>
 
