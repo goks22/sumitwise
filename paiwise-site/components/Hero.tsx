@@ -21,14 +21,14 @@ const Hero: React.FC<HeroProps> = ({ onCtaClick, onPortalClick }) => {
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 py-24 md:py-32">
         <div className="lg:w-2/3">
-          <div className="inline-flex items-center px-3 py-1 rounded-full bg-brand-800 text-accent-500 text-sm font-medium mb-6 border border-brand-700">
-            <span className="flex h-2 w-2 rounded-full bg-accent-500 mr-2"></span>
+          <div className="inline-flex items-center px-3 py-1 rounded-full bg-white/10 text-sky-100 text-sm font-medium mb-6 border border-white/20">
+            <span className="flex h-2 w-2 rounded-full bg-sky-300 mr-2"></span>
             Accepting New Clients for {new Date().getFullYear()} Tax Season
           </div>
           
           <h1 className="text-4xl md:text-6xl font-extrabold text-white tracking-tight mb-6">
             Strategic Accounting for <br/>
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent-500 to-sky-300">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 to-cyan-200">
               Your Financial Future
             </span>
           </h1>
@@ -55,13 +55,13 @@ const Hero: React.FC<HeroProps> = ({ onCtaClick, onPortalClick }) => {
             </button>
           </div>
 
-          <div className="mt-10 flex flex-wrap gap-6 text-sm text-gray-400">
+          <div className="mt-10 flex flex-wrap gap-6 text-sm text-blue-100">
             <div className="flex items-center">
-              <CheckCircle className="h-5 w-5 text-accent-500 mr-2" />
+              <CheckCircle className="h-5 w-5 text-sky-300 mr-2" />
               Year-Round Support
             </div>
             <div className="flex items-center">
-              <CheckCircle className="h-5 w-5 text-accent-500 mr-2" />
+              <CheckCircle className="h-5 w-5 text-sky-300 mr-2" />
               <button onClick={onPortalClick} className="hover:text-white underline-offset-2 hover:underline">
                 Secure Client Portal
               </button>

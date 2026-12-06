@@ -67,7 +67,7 @@ const App: React.FC = () => {
                 <div className="max-w-3xl mx-auto text-center lg:text-left lg:grid lg:grid-cols-1 items-center">
                   <div>
                     <h2 className="text-3xl font-extrabold mb-6 text-center lg:text-left">Why Choose SumitWise?</h2>
-                    <p className="text-gray-400 mb-8 text-lg">
+                    <p className="text-blue-100 mb-8 text-lg">
                       We combine deep tax and accounting expertise with the personal attention of a small firm. Our proactive approach saves you time and money.
                     </p>
                     <ul className="space-y-4 max-w-xl mx-auto lg:mx-0 text-left">

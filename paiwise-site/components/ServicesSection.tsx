@@ -125,7 +125,7 @@ const ServicesSection: React.FC<ServicesSectionProps> = ({ onContact }) => {
                     <h3 className={`text-lg font-bold leading-snug ${service.featured ? 'text-white' : 'text-gray-900'}`}>
                       {service.title}
                     </h3>
-                    <p className={`text-sm font-medium ${service.featured ? 'text-accent-500' : 'text-accent-600'}`}>
+                    <p className={`text-sm font-medium ${service.featured ? 'text-sky-200' : 'text-accent-600'}`}>
                       {service.tagline}
                     </p>
                   </div>
@@ -139,7 +139,7 @@ const ServicesSection: React.FC<ServicesSectionProps> = ({ onContact }) => {
                   {service.includes.map((item) => (
                     <li key={item} className="flex items-start text-sm">
                       <Check
-                        className={`h-4 w-4 mr-2.5 mt-0.5 shrink-0 ${service.featured ? 'text-accent-500' : 'text-accent-500'}`}
+                        className={`h-4 w-4 mr-2.5 mt-0.5 shrink-0 ${service.featured ? 'text-sky-300' : 'text-accent-500'}`}
                       />
                       <span className={service.featured ? 'text-gray-100' : 'text-gray-700'}>{item}</span>
                     </li>
