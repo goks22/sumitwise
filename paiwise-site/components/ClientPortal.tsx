@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Lock,
   Upload,
@@ -10,8 +10,8 @@ import {
   Send,
   CheckCircle2,
   FolderDown,
-  ArrowRight,
 } from 'lucide-react';
+import PortalApp from './PortalApp';
 import { CLIENT_PORTAL_URL, CONTACT_EMAIL, CONTACT_PHONE } from '../config';
 
 const steps = [
@@ -44,6 +44,7 @@ const requestLinkHref =
 
 const ClientPortal: React.FC = () => {
   const portalLive = CLIENT_PORTAL_URL.trim() !== '';
+  const [signedIn, setSignedIn] = useState(false);
 
   return (
     <main className="flex-grow bg-slate-50">
@@ -59,31 +60,10 @@ const ClientPortal: React.FC = () => {
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-12">
         {/* Primary action */}
-        <section className="bg-white rounded-xl shadow-sm border border-gray-100 p-8 md:p-10">
-          {portalLive ? (
-            <div className="text-center">
-              <h2 className="text-2xl font-bold text-gray-900 mb-3">Sign in to upload your documents</h2>
-              <p className="text-gray-600 mb-8 max-w-xl mx-auto">
-                Enter the email address you gave us and we&rsquo;ll send you a one-time code. No password needed.
-                Once you&rsquo;re in, you can upload documents, check your return&rsquo;s progress and download your
-                draft and final return.
-              </p>
-              <a
-                href={CLIENT_PORTAL_URL}
-                className="inline-flex items-center bg-accent-500 hover:bg-accent-600 text-white font-bold py-4 px-8 rounded-lg shadow-lg transition"
-              >
-                Open Client Portal
-                <ArrowRight className="ml-2 h-5 w-5" />
-              </a>
-              <p className="text-sm text-gray-500 mt-6">
-                New client, or using a different email address?{' '}
-                <a href={requestLinkHref} className="text-brand-700 font-semibold underline">
-                  Email us
-                </a>{' '}
-                or call {CONTACT_PHONE} and we&rsquo;ll set up your access.
-              </p>
-            </div>
-          ) : (
+        {portalLive ? (
+          <PortalApp requestAccessHref={requestLinkHref} onSignedInChange={setSignedIn} />
+        ) : (
+          <section className="bg-white rounded-xl shadow-sm border border-gray-100 p-8 md:p-10">
             <div className="grid md:grid-cols-2 gap-8 items-center">
               <div>
                 <h2 className="text-2xl font-bold text-gray-900 mb-3">Upload your documents</h2>
@@ -109,11 +89,11 @@ const ClientPortal: React.FC = () => {
                 </p>
               </div>
             </div>
-          )}
-        </section>
+          </section>
+        )}
 
         {/* How it works */}
-        <section>
+        <section className={signedIn ? 'hidden' : ''}>
           <h2 className="text-2xl font-bold text-gray-900 mb-2">How it works</h2>
           <p className="text-gray-600 mb-8">We&rsquo;ll email you at each step, so you always know where your return stands.</p>
           <ol className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
