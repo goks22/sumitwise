@@ -33,6 +33,7 @@ const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <li><button onClick={() => onNavigate(Tab.ABOUT)} className="hover:text-white transition-colors text-left text-sm">About Us</button></li>
               <li><button onClick={() => onNavigate(Tab.CALCULATOR)} className="hover:text-white transition-colors text-left text-sm">Tax Estimator</button></li>
               <li><button onClick={() => onNavigate(Tab.CONTACT)} className="hover:text-white transition-colors text-left text-sm">Contact Us</button></li>
+              <li><button onClick={() => onNavigate(Tab.PORTAL)} className="hover:text-white transition-colors text-left text-sm">Client Portal</button></li>
             </ul>
           </div>
 

@@ -2,7 +2,8 @@ export enum Tab {
   HOME = 'HOME',
   ABOUT = 'ABOUT',
   CONTACT = 'CONTACT',
-  CALCULATOR = 'CALCULATOR'
+  CALCULATOR = 'CALCULATOR',
+  PORTAL = 'PORTAL'
 }
 
 export interface Service {
