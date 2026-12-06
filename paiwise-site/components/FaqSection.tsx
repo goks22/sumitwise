@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronDown, MapPin } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 
 interface Faq {
   q: string;
@@ -46,14 +46,6 @@ const FaqSection: React.FC<FaqSectionProps> = ({ compact }) => (
           <p className="mt-2 text-3xl font-extrabold tracking-tight text-gray-900">Frequently Asked Questions</p>
         </div>
       )}
-
-      <div className="flex items-start gap-3 rounded-xl border border-brand-100 bg-brand-50 px-5 py-4 mb-8 text-brand-900">
-        <MapPin className="h-5 w-5 mt-0.5 shrink-0 text-brand-700" />
-        <p className="text-sm md:text-base">
-          <span className="font-semibold">All client work is done in the United States</span> by our own team. We
-          don&rsquo;t outsource your taxes, books or payroll overseas.
-        </p>
-      </div>
 
       <div className="space-y-3">
         {FAQS.map((item, i) => (

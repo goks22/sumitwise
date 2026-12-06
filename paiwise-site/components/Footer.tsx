@@ -78,7 +78,7 @@ const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           <div className="max-w-4xl mx-auto text-[10px] md:text-xs text-brand-300 leading-relaxed space-y-3 px-6 py-6 bg-brand-800/40 rounded-lg border border-brand-800">
             <h4 className="text-white font-bold uppercase tracking-wider">Disclosure</h4>
             <p>
-              SumitWise Accounting and Consulting LLC provides tax preparation and planning, bookkeeping, payroll, and CFO advisory services. All client work is performed by our team in the United States.
+              SumitWise Accounting and Consulting LLC provides tax preparation and planning, bookkeeping, payroll, and CFO advisory services.
             </p>
             <p>
               Information on this website is general in nature and is not tax, legal, or financial advice for your specific situation. Please contact us to discuss your circumstances.

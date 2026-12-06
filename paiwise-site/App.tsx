@@ -62,7 +62,7 @@ const App: React.FC = () => {
             <ServicesSection onContact={() => setActiveTab(Tab.CONTACT)} />
             
             {/* Why Choose Us */}
-            <section className="bg-slate-900 text-white py-20">
+            <section className="bg-brand-950 text-white py-20">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="max-w-3xl mx-auto text-center lg:text-left lg:grid lg:grid-cols-1 items-center">
                   <div>
@@ -74,7 +74,6 @@ const App: React.FC = () => {
                       {[
                         'Over 20 years of combined experience',
                         'Proactive tax planning, not just reactive filing',
-                        'All client work done by our team in the United States',
                         'Secure client portal for your documents',
                         'Transparent, flat-fee pricing structure'
                       ].map((item, idx) => (
@@ -111,9 +110,6 @@ const App: React.FC = () => {
                 </p>
                 <p className="mb-6">
                   We believe your accountant should be more than a once-a-year tax filer. We are your strategic partner all year, from tax planning and bookkeeping to payroll and CFO guidance. In an ever-changing tax environment, we stay ahead of the curve so you don't have to.
-                </p>
-                <p className="mb-6">
-                  All client work is done by our own team in the United States. We don't outsource your taxes, books or payroll overseas.
                 </p>
               </div>
             </section>

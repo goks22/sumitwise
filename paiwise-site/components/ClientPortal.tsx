@@ -119,7 +119,7 @@ const ClientPortal: React.FC = () => {
             <ul className="space-y-3">
               {checklist.map((item) => (
                 <li key={item} className="flex items-start text-sm text-gray-700">
-                  <CheckCircle2 className="h-5 w-5 text-green-600 mr-2 shrink-0" />
+                  <CheckCircle2 className="h-5 w-5 text-accent-600 mr-2 shrink-0" />
                   {item}
                 </li>
               ))}
