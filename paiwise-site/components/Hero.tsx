@@ -1,12 +1,13 @@
 import React from 'react';
 import { Tab } from '../types';
-import { ArrowRight, CheckCircle } from 'lucide-react';
+import { ArrowRight, CheckCircle, Lock } from 'lucide-react';
 
 interface HeroProps {
   onCtaClick: () => void;
+  onPortalClick: () => void;
 }
 
-const Hero: React.FC<HeroProps> = ({ onCtaClick }) => {
+const Hero: React.FC<HeroProps> = ({ onCtaClick, onPortalClick }) => {
   return (
     <div className="relative bg-brand-900 overflow-hidden">
       {/* Background Image Overlay */}
@@ -45,8 +46,12 @@ const Hero: React.FC<HeroProps> = ({ onCtaClick }) => {
               <ArrowRight className="ml-2 h-5 w-5" />
             </button>
             
-            <button className="bg-transparent border border-gray-400 hover:bg-white hover:text-brand-900 text-white font-semibold py-4 px-8 rounded-lg transition">
-              Learn About Our Services
+            <button
+              onClick={onPortalClick}
+              className="bg-transparent border border-gray-400 hover:bg-white hover:text-brand-900 text-white font-semibold py-4 px-8 rounded-lg transition flex items-center justify-center"
+            >
+              <Lock className="mr-2 h-5 w-5" />
+              Client Portal: Upload Documents
             </button>
           </div>
 
@@ -57,7 +62,9 @@ const Hero: React.FC<HeroProps> = ({ onCtaClick }) => {
             </div>
             <div className="flex items-center">
               <CheckCircle className="h-5 w-5 text-green-500 mr-2" />
-              Secure Client Portal
+              <button onClick={onPortalClick} className="hover:text-white underline-offset-2 hover:underline">
+                Secure Client Portal
+              </button>
             </div>
           </div>
         </div>

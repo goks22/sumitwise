@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Tab } from '../types';
-import { Menu, X, Calculator } from 'lucide-react';
+import { Menu, X, Calculator, Lock } from 'lucide-react';
 
 interface HeaderProps {
   activeTab: Tab;
@@ -36,7 +36,7 @@ const Header: React.FC<HeaderProps> = ({ activeTab, onTabChange }) => {
           </div>
 
           {/* Desktop/Tablet Navigation - visible from small screens up to ensure it doesn't disappear */}
-          <nav className="hidden sm:flex space-x-3 md:space-x-6 lg:space-x-8">
+          <nav className="hidden sm:flex items-center space-x-3 md:space-x-5 lg:space-x-8">
             {navItems.map((item) => (
               <button
                 key={item.value}
@@ -50,6 +50,17 @@ const Header: React.FC<HeaderProps> = ({ activeTab, onTabChange }) => {
                 {item.label}
               </button>
             ))}
+            <button
+              onClick={() => onTabChange(Tab.PORTAL)}
+              className={`inline-flex items-center text-sm font-semibold whitespace-nowrap px-4 py-2 rounded-lg border transition-colors duration-200 ${
+                activeTab === Tab.PORTAL
+                  ? 'bg-accent-500 border-accent-500 text-white'
+                  : 'border-accent-500 text-accent-500 hover:bg-accent-500 hover:text-white'
+              }`}
+            >
+              <Lock className="h-4 w-4 mr-1.5" />
+              Client Portal
+            </button>
           </nav>
 
           {/* Mobile Menu Button - Only show on very small screens */}
@@ -85,6 +96,16 @@ const Header: React.FC<HeaderProps> = ({ activeTab, onTabChange }) => {
                 {item.label}
               </button>
             ))}
+            <button
+              onClick={() => {
+                onTabChange(Tab.PORTAL);
+                setIsMobileMenuOpen(false);
+              }}
+              className="flex items-center w-full text-left px-4 py-3 rounded-md text-base font-semibold bg-accent-500 text-white hover:bg-accent-600"
+            >
+              <Lock className="h-4 w-4 mr-2" />
+              Client Portal
+            </button>
           </div>
         </div>
       )}

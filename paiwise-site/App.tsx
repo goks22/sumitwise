@@ -5,11 +5,41 @@ import Hero from './components/Hero';
 import ServicesSection from './components/ServicesSection';
 import ContactForm from './components/ContactForm';
 import TaxCalculator from './components/TaxCalculator';
+import ClientPortal from './components/ClientPortal';
 import { Tab } from './types';
 import { Check, Clock, Phone, MapPin, Mail } from 'lucide-react';
 
+// Each page gets its own web address, e.g. sumitwise.com/portal
+const TAB_PATHS: Record<Tab, string> = {
+  [Tab.HOME]: '/',
+  [Tab.ABOUT]: '/about',
+  [Tab.CALCULATOR]: '/tax-estimator',
+  [Tab.CONTACT]: '/contact',
+  [Tab.PORTAL]: '/portal',
+};
+
+const tabFromPath = (path: string): Tab => {
+  const clean = path.replace(/\/+$/, '').toLowerCase() || '/';
+  const match = (Object.keys(TAB_PATHS) as Tab[]).find((tab) => TAB_PATHS[tab] === clean);
+  return match ?? Tab.HOME;
+};
+
 const App: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<Tab>(Tab.HOME);
+  const [activeTab, setActiveTabState] = useState<Tab>(() => tabFromPath(window.location.pathname));
+
+  const setActiveTab = (tab: Tab) => {
+    if (window.location.pathname !== TAB_PATHS[tab]) {
+      window.history.pushState(null, '', TAB_PATHS[tab]);
+    }
+    setActiveTabState(tab);
+  };
+
+  // Support the browser's back and forward buttons
+  useEffect(() => {
+    const onPopState = () => setActiveTabState(tabFromPath(window.location.pathname));
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   // Scroll to top when tab changes
   useEffect(() => {
@@ -21,7 +51,10 @@ const App: React.FC = () => {
       case Tab.HOME:
         return (
           <main className="flex-grow">
-            <Hero onCtaClick={() => setActiveTab(Tab.CONTACT)} />
+            <Hero
+              onCtaClick={() => setActiveTab(Tab.CONTACT)}
+              onPortalClick={() => setActiveTab(Tab.PORTAL)}
+            />
             
             <ServicesSection />
             
@@ -83,6 +116,9 @@ const App: React.FC = () => {
 
       case Tab.CALCULATOR:
         return <TaxCalculator onSchedule={() => setActiveTab(Tab.CONTACT)} />;
+
+      case Tab.PORTAL:
+        return <ClientPortal />;
 
       case Tab.CONTACT:
         return (
