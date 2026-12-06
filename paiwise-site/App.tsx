@@ -4,7 +4,6 @@ import Footer from './components/Footer';
 import Hero from './components/Hero';
 import ServicesSection from './components/ServicesSection';
 import ContactForm from './components/ContactForm';
-import AIChat from './components/AIChat';
 import TaxCalculator from './components/TaxCalculator';
 import { Tab } from './types';
 import { Check, Clock, Phone, MapPin, Mail } from 'lucide-react';
@@ -155,7 +154,6 @@ const App: React.FC = () => {
       <Header activeTab={activeTab} onTabChange={setActiveTab} />
       {renderContent()}
       <Footer onNavigate={setActiveTab} />
-      <AIChat />
     </div>
   );
 };
