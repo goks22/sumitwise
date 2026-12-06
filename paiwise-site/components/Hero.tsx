@@ -28,7 +28,7 @@ const Hero: React.FC<HeroProps> = ({ onCtaClick, onPortalClick }) => {
           
           <h1 className="text-4xl md:text-6xl font-extrabold text-white tracking-tight mb-6">
             Strategic Accounting for <br/>
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent-500 to-yellow-300">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent-500 to-sky-300">
               Your Financial Future
             </span>
           </h1>
@@ -57,11 +57,11 @@ const Hero: React.FC<HeroProps> = ({ onCtaClick, onPortalClick }) => {
 
           <div className="mt-10 flex flex-wrap gap-6 text-sm text-gray-400">
             <div className="flex items-center">
-              <CheckCircle className="h-5 w-5 text-green-500 mr-2" />
+              <CheckCircle className="h-5 w-5 text-accent-500 mr-2" />
               Year-Round Support
             </div>
             <div className="flex items-center">
-              <CheckCircle className="h-5 w-5 text-green-500 mr-2" />
+              <CheckCircle className="h-5 w-5 text-accent-500 mr-2" />
               <button onClick={onPortalClick} className="hover:text-white underline-offset-2 hover:underline">
                 Secure Client Portal
               </button>

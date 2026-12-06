@@ -139,7 +139,7 @@ const ServicesSection: React.FC<ServicesSectionProps> = ({ onContact }) => {
                   {service.includes.map((item) => (
                     <li key={item} className="flex items-start text-sm">
                       <Check
-                        className={`h-4 w-4 mr-2.5 mt-0.5 shrink-0 ${service.featured ? 'text-accent-500' : 'text-green-600'}`}
+                        className={`h-4 w-4 mr-2.5 mt-0.5 shrink-0 ${service.featured ? 'text-accent-500' : 'text-accent-500'}`}
                       />
                       <span className={service.featured ? 'text-gray-100' : 'text-gray-700'}>{item}</span>
                     </li>
