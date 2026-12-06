@@ -6,6 +6,7 @@ import ServicesSection from './components/ServicesSection';
 import ContactForm from './components/ContactForm';
 import TaxCalculator from './components/TaxCalculator';
 import ClientPortal from './components/ClientPortal';
+import FaqSection from './components/FaqSection';
 import { Tab } from './types';
 import { Check, Clock, Phone, MapPin, Mail } from 'lucide-react';
 
@@ -16,6 +17,8 @@ const TAB_PATHS: Record<Tab, string> = {
   [Tab.CALCULATOR]: '/tax-estimator',
   [Tab.CONTACT]: '/contact',
   [Tab.PORTAL]: '/portal',
+  [Tab.SERVICES]: '/services',
+  [Tab.FAQ]: '/faq',
 };
 
 const tabFromPath = (path: string): Tab => {
@@ -56,22 +59,23 @@ const App: React.FC = () => {
               onPortalClick={() => setActiveTab(Tab.PORTAL)}
             />
             
-            <ServicesSection />
+            <ServicesSection onContact={() => setActiveTab(Tab.CONTACT)} />
             
             {/* Why Choose Us */}
             <section className="bg-slate-900 text-white py-20">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="max-w-3xl mx-auto text-center lg:text-left lg:grid lg:grid-cols-1 items-center">
                   <div>
-                    <h2 className="text-3xl font-extrabold mb-6 text-center lg:text-left">Why Choose PaiWise?</h2>
+                    <h2 className="text-3xl font-extrabold mb-6 text-center lg:text-left">Why Choose SumitWise?</h2>
                     <p className="text-gray-400 mb-8 text-lg">
-                      We combine the expertise of a large firm with the personal attention of a boutique practice. Our proactive approach saves you money.
+                      We combine deep tax and accounting expertise with the personal attention of a small firm. Our proactive approach saves you time and money.
                     </p>
                     <ul className="space-y-4 max-w-xl mx-auto lg:mx-0 text-left">
                       {[
                         'Over 20 years of combined experience',
                         'Proactive tax planning, not just reactive filing',
-                        'Cloud-based secure document handling',
+                        'All client work done by our team in the United States',
+                        'Secure client portal for your documents',
                         'Transparent, flat-fee pricing structure'
                       ].map((item, idx) => (
                         <li key={idx} className="flex items-start">
@@ -86,6 +90,7 @@ const App: React.FC = () => {
                 </div>
               </div>
             </section>
+            <FaqSection compact />
           </main>
         );
 
@@ -102,15 +107,16 @@ const App: React.FC = () => {
             <section className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="prose prose-lg text-gray-500 mx-auto">
                 <p className="mb-6">
-                  PaiWise Accounting & Tax LLC began with a simple mission: to provide high-quality accounting services that empower business owners and individuals to make smarter financial decisions.
+                  SumitWise Accounting and Consulting LLC began with a simple mission: to provide high-quality tax and accounting services that help individuals and business owners make smarter financial decisions.
                 </p>
                 <p className="mb-6">
-                  We believe that a CPA should be more than just a tax filer—we are your strategic partners. In an ever-changing regulatory environment, we stay ahead of the curve so you don't have to.
+                  We believe your accountant should be more than a once-a-year tax filer. We are your strategic partner all year, from tax planning and bookkeeping to payroll and CFO guidance. In an ever-changing tax environment, we stay ahead of the curve so you don't have to.
+                </p>
+                <p className="mb-6">
+                  All client work is done by our own team in the United States. We don't outsource your taxes, books or payroll overseas.
                 </p>
               </div>
             </section>
-
-            
           </main>
         );
 
@@ -119,6 +125,32 @@ const App: React.FC = () => {
 
       case Tab.PORTAL:
         return <ClientPortal />;
+
+      case Tab.SERVICES:
+        return (
+          <main className="flex-grow">
+            <div className="bg-brand-900 py-16 text-center px-4">
+              <h1 className="text-4xl font-extrabold text-white">Our Services</h1>
+              <p className="mt-4 text-xl text-gray-300 max-w-2xl mx-auto">
+                Tax preparation and planning, bookkeeping, payroll and CFO services for individuals and businesses.
+              </p>
+            </div>
+            <ServicesSection onContact={() => setActiveTab(Tab.CONTACT)} />
+          </main>
+        );
+
+      case Tab.FAQ:
+        return (
+          <main className="flex-grow bg-slate-50">
+            <div className="bg-brand-900 py-16 text-center px-4">
+              <h1 className="text-4xl font-extrabold text-white">Frequently Asked Questions</h1>
+              <p className="mt-4 text-xl text-gray-300 max-w-2xl mx-auto">
+                Quick answers about how we work with you.
+              </p>
+            </div>
+            <FaqSection />
+          </main>
+        );
 
       case Tab.CONTACT:
         return (
