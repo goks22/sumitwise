@@ -19,9 +19,9 @@ const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               Providing expert tax strategies, accounting solutions, and financial peace of mind for individuals and businesses.
             </p>
             <div className="flex space-x-4">
-              <a href="#" className="text-brand-200 hover:text-accent-500 transition-colors"><Linkedin className="h-5 w-5" /></a>
-              <a href="#" className="text-brand-200 hover:text-accent-500 transition-colors"><Facebook className="h-5 w-5" /></a>
-              <a href="#" className="text-brand-200 hover:text-accent-500 transition-colors"><Twitter className="h-5 w-5" /></a>
+              <a href="#" className="text-brand-200 hover:text-white transition-colors"><Linkedin className="h-5 w-5" /></a>
+              <a href="#" className="text-brand-200 hover:text-white transition-colors"><Facebook className="h-5 w-5" /></a>
+              <a href="#" className="text-brand-200 hover:text-white transition-colors"><Twitter className="h-5 w-5" /></a>
             </div>
           </div>
 
@@ -56,15 +56,15 @@ const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <h3 className="text-white text-lg font-bold mb-4">Contact</h3>
             <ul className="space-y-3 text-sm">
               <li className="flex items-start">
-                <MapPin className="h-5 w-5 mr-2 text-accent-500 shrink-0" />
-                <span className="text-brand-100">Ashburn, Virginia<br/><span className="text-xs font-bold text-accent-500 uppercase tracking-tighter">By appointment only</span></span>
+                <MapPin className="h-5 w-5 mr-2 text-sky-300 shrink-0" />
+                <span className="text-brand-100">Ashburn, Virginia<br/><span className="text-xs font-bold text-sky-300 uppercase tracking-tighter">By appointment only</span></span>
               </li>
               <li className="flex items-center">
-                <Phone className="h-5 w-5 mr-2 text-accent-500 shrink-0" />
+                <Phone className="h-5 w-5 mr-2 text-sky-300 shrink-0" />
                 <span className="text-brand-100">(571) 604-8919</span>
               </li>
               <li className="flex items-center">
-                <Mail className="h-5 w-5 mr-2 text-accent-500 shrink-0" />
+                <Mail className="h-5 w-5 mr-2 text-sky-300 shrink-0" />
                 <span className="text-brand-100">contact@sumitwise.com</span>
               </li>
             </ul>

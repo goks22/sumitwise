@@ -45,7 +45,7 @@ const Header: React.FC<HeaderProps> = ({ activeTab, onTabChange }) => {
                 onClick={() => onTabChange(item.value)}
                 className={`text-sm font-semibold transition-colors duration-200 whitespace-nowrap py-2 border-b-2 ${
                   activeTab === item.value
-                    ? 'text-accent-500 border-accent-500'
+                    ? 'text-white border-sky-300'
                     : 'text-gray-100 border-transparent hover:text-white hover:border-gray-400'
                 }`}
               >
@@ -56,8 +56,8 @@ const Header: React.FC<HeaderProps> = ({ activeTab, onTabChange }) => {
               onClick={() => onTabChange(Tab.PORTAL)}
               className={`inline-flex items-center text-sm font-semibold whitespace-nowrap px-4 py-2 rounded-lg border transition-colors duration-200 ${
                 activeTab === Tab.PORTAL
-                  ? 'bg-accent-500 border-accent-500 text-white'
-                  : 'border-accent-500 text-accent-500 hover:bg-accent-500 hover:text-white'
+                  ? 'bg-sky-100 border-sky-100 text-brand-900'
+                  : 'bg-white border-white text-brand-900 hover:bg-sky-100 hover:border-sky-100'
               }`}
             >
               <Lock className="h-4 w-4 mr-1.5" />
@@ -91,7 +91,7 @@ const Header: React.FC<HeaderProps> = ({ activeTab, onTabChange }) => {
                 }}
                 className={`block w-full text-left px-4 py-3 rounded-md text-base font-medium ${
                   activeTab === item.value
-                    ? 'bg-brand-900 text-accent-500'
+                    ? 'bg-brand-900 text-sky-200'
                     : 'text-gray-100 hover:bg-brand-700'
                 }`}
               >
