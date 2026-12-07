@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, Download, FileText, Loader2, LogOut, Mail, UploadCloud, X } from 'lucide-react';
+import { Check, CheckCircle2, Download, FileText, Loader2, LogOut, Mail, UploadCloud, X } from 'lucide-react';
 import {
   ALLOWED_EXTENSIONS,
   Dashboard,
@@ -74,6 +74,8 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
   const [uploadNotice, setUploadNotice] = useState<Notice>(null);
   const [dragOver, setDragOver] = useState(false);
   const [downloadingId, setDownloadingId] = useState('');
+  const [allUploaded, setAllUploaded] = useState(false);
+  const [completing, setCompleting] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -191,6 +193,25 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
     signedOut('You have signed out.', 'success');
   };
 
+  // ---- "I've uploaded everything" ----
+  useEffect(() => { setAllUploaded(false); }, [engagementId]);
+
+  const confirmComplete = async (engId: string) => {
+    if (!allUploaded || completing) return;
+    setCompleting(true);
+    try {
+      const data = await portalApi.markComplete(token, engId);
+      setDashboard(data);
+      setQueue((q) => q.filter((x) => x.status !== 'done'));
+      setUploadNotice({ kind: 'success', text: 'Thank you! We\u2019ve been notified that your documents are complete.' });
+    } catch (err) {
+      handleError(err, setUploadNotice);
+    } finally {
+      setCompleting(false);
+      setAllUploaded(false);
+    }
+  };
+
   // ---- Downloads ----
   const download = async (eng: Engagement, docId: string) => {
     setDownloadingId(docId);
@@ -265,11 +286,13 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
     try {
       const data = await portalApi.finishUpload(token, engId, saved);
       setDashboard(data);
+      const current = data.engagements.find((e) => e.id === engId);
       setUploadNotice({
         kind: failed ? 'error' : 'success',
         text:
-          `${saved.length} file${saved.length === 1 ? '' : 's'} uploaded. Thank you!` +
-          (failed ? ` ${failed} could not be uploaded; see the list above.` : ''),
+          `${saved.length} file${saved.length === 1 ? '' : 's'} uploaded. Thank you! We\u2019ve emailed you a confirmation.` +
+          (failed ? ` ${failed} could not be uploaded; see the list above.` : '') +
+          (current && current.canMarkComplete ? ' If that\u2019s everything, tick the box below to let us know.' : ''),
       });
     } catch (err) {
       handleError(err, setUploadNotice);
@@ -548,6 +571,46 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
           </button>
         )}
         <NoticeBox notice={uploadNotice} />
+
+        {eng.docsComplete ? (
+          <div className="mt-6 flex gap-3 rounded-md border border-gold/40 bg-gold-soft px-5 py-4 text-sm text-charcoal">
+            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-gold-dark" aria-hidden="true" />
+            <p>
+              <span className="font-semibold text-navy">
+                You told us your documents are complete{eng.docsCompleteDate ? ` (${eng.docsCompleteDate})` : ''}.
+              </span>{' '}
+              If another form arrives, such as a corrected 1099 or a late K-1, you can still upload it here and
+              we&rsquo;ll be notified.
+            </p>
+          </div>
+        ) : eng.canMarkComplete && !uploading ? (
+          <div className="mt-6 rounded-md border border-line bg-ivory px-5 py-5">
+            <label className="flex cursor-pointer items-start gap-3">
+              <input
+                type="checkbox"
+                checked={allUploaded}
+                onChange={(e) => setAllUploaded(e.target.checked)}
+                className="mt-0.5 h-5 w-5 shrink-0 accent-navy"
+              />
+              <span>
+                <span className="block font-semibold text-navy">I&rsquo;ve uploaded all my documents for this return</span>
+                <span className="mt-1 block text-sm text-muted">
+                  Tick this once everything is in: W-2s, 1099s, K-1s, 1098s and anything else. We&rsquo;ll start
+                  preparing your return. You can still add a document later if one arrives.
+                </span>
+              </span>
+            </label>
+            <button
+              type="button"
+              onClick={() => confirmComplete(eng.id)}
+              disabled={!allUploaded || completing}
+              className="mt-4 inline-flex items-center justify-center bg-navy hover:bg-slateblue disabled:cursor-not-allowed disabled:opacity-40 text-white text-sm font-semibold px-5 py-2.5 rounded-sm transition"
+            >
+              {completing && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              Let us know
+            </button>
+          </div>
+        ) : null}
       </section>
 
       {/* Uploaded files */}
