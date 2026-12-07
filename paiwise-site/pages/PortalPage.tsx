@@ -10,10 +10,6 @@ const requestAccessHref =
   `mailto:${FIRM.email}?subject=${encodeURIComponent('Client Portal access request')}` +
   `&body=${encodeURIComponent('Hello,\n\nPlease set up my Client Portal access.\n\nName:\nTax year:\nPhone:\n\n(Please do not include your SSN or attach tax documents to this email.)\n')}`;
 
-const organizerHref =
-  `mailto:${FIRM.email}?subject=${encodeURIComponent('Tax organizer request')}` +
-  `&body=${encodeURIComponent('Hello,\n\nPlease send me a tax organizer.\n\nName:\nTax year:\n')}`;
-
 interface Option {
   icon: React.FC<{ className?: string; strokeWidth?: number; 'aria-hidden'?: boolean }>;
   title: string;
@@ -25,7 +21,7 @@ interface Option {
 const OPTIONS: Option[] = [
   { icon: UploadCloud, title: 'Upload tax documents', text: 'Sign in and upload W-2s, 1099s and other documents straight into your private folder.', action: { label: 'Sign in to upload', to: '/portal#sign-in' } },
   { icon: FileCheck2, title: 'Access completed tax returns', text: 'Download your draft for review and your final return once we share them.', action: { label: 'Sign in to view', to: '/portal#sign-in' } },
-  { icon: ClipboardList, title: 'Tax organizers', text: 'Organizers are coming to the portal soon. Until then, we’ll send one on request.', action: { label: 'Request an organizer', href: organizerHref }, soon: true },
+  { icon: ClipboardList, title: 'Your organizer', text: 'Tax, bookkeeping and payroll documents we share with you, organized by year and quarter.', action: { label: 'Sign in to view', to: '/portal#sign-in' } },
   { icon: FileSignature, title: 'Engagement letters', text: 'Reviewing engagement letters in the portal is coming soon. Until then, we’ll share yours with you directly.', action: { label: 'Ask about your letter', to: '/contact' }, soon: true },
   { icon: MessageSquare, title: 'Contact the firm', text: 'Questions about your return or the portal? We’re glad to help.', action: { label: 'Contact us', to: '/contact' } },
 ];
