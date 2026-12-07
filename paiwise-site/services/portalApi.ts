@@ -29,6 +29,8 @@ export interface Engagement {
   docsComplete: boolean;
   docsCompleteDate: string;
   canMarkComplete: boolean;
+  infoSubmittedDate: string;
+  taxYear: string;
   steps: PortalStep[];
   documents: PortalDocument[];
   uploads: PortalUpload[];
@@ -36,7 +38,80 @@ export interface Engagement {
 
 export interface Dashboard {
   greeting: string;
+  hasOrganizer: boolean;
   engagements: Engagement[];
+}
+
+export interface OrganizerFile {
+  id: string;
+  name: string;
+  date: string;
+}
+
+export interface OrganizerNode {
+  name?: string;
+  folders: OrganizerNode[];
+  files: OrganizerFile[];
+}
+
+export interface Organizer {
+  tabs: { name: string; tree: OrganizerNode }[];
+}
+
+export type YesNo = 'Yes' | 'No' | '';
+
+export interface PersonInfo {
+  firstName: string;
+  lastName: string;
+  ssn: string;
+  dob: string;
+  occupation: string;
+}
+
+export interface ResidencyInfo {
+  status: string;
+  other: string;
+  days: { y0: string; y1: string; y2: string };
+}
+
+export interface LicenseInfo {
+  number: string;
+  state: string;
+  issued: string;
+  expires: string;
+}
+
+export interface DependentInfo {
+  firstName: string;
+  lastName: string;
+  ssn: string;
+  dob: string;
+  relationship: string;
+  months: string;
+  usResident: YesNo;
+  livedInUsHalfYear: YesNo;
+  student: YesNo;
+  disabled: YesNo;
+  ownSupport: YesNo;
+  jointReturn: YesNo;
+  income: string;
+  childcare: YesNo;
+}
+
+export interface ClientInfo {
+  taxpayer: PersonInfo;
+  phone: string;
+  address: { street: string; apt: string; city: string; state: string; zip: string };
+  maritalStatus: string;
+  spouse: PersonInfo;
+  residency: ResidencyInfo;
+  spouseResidency: ResidencyInfo;
+  license: LicenseInfo;
+  spouseLicense: LicenseInfo;
+  hasDependents: YesNo;
+  dependents: DependentInfo[];
+  questions: { digitalAssets: YesNo; foreignAccounts: YesNo; foreignCompany: YesNo };
+  notes: string;
 }
 
 export class SessionExpiredError extends Error {
@@ -93,6 +168,11 @@ export const portalApi = {
 
   finishUpload: (token: string, engagementId: string, names: string[]) =>
     call<Dashboard>('finishUpload', { token, engagementId, names }),
+
+  organizer: (token: string) => call<Organizer>('organizer', { token }),
+
+  submitInfo: (token: string, engagementId: string, info: ClientInfo) =>
+    call<Dashboard>('submitInfo', { token, engagementId, info }),
 
   markComplete: (token: string, engagementId: string) =>
     call<Dashboard>('markComplete', { token, engagementId }),

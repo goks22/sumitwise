@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, CheckCircle2, Download, FileText, Loader2, LogOut, Mail, UploadCloud, X } from 'lucide-react';
+import { ArrowRight, Check, CheckCircle2, ClipboardList, Download, FileText, FolderOpen, Loader2, LogOut, Mail, UploadCloud, UserRound, X } from 'lucide-react';
+import PortalOrganizer from './PortalOrganizer';
+import ClientInfoForm from './ClientInfoForm';
 import {
   ALLOWED_EXTENSIONS,
   Dashboard,
@@ -74,6 +76,7 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
   const [uploadNotice, setUploadNotice] = useState<Notice>(null);
   const [dragOver, setDragOver] = useState(false);
   const [downloadingId, setDownloadingId] = useState('');
+  const [tab, setTab] = useState<'return' | 'organizer' | 'info'>('return');
   const [allUploaded, setAllUploaded] = useState(false);
   const [completing, setCompleting] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -431,6 +434,58 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
         </div>
       </div>
 
+      <div role="tablist" aria-label="Portal sections" className="flex gap-1 overflow-x-auto border-b border-line">
+        {([
+          { id: 'return', label: 'My Return', icon: ClipboardList },
+          { id: 'organizer', label: 'Organizer', icon: FolderOpen },
+          { id: 'info', label: 'My Information', icon: UserRound },
+        ] as const).map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.id}
+            onClick={() => setTab(t.id)}
+            className={`-mb-px inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition-colors ${
+              tab === t.id ? 'border-gold text-navy' : 'border-transparent text-muted hover:text-navy'
+            }`}
+          >
+            <t.icon className="h-4 w-4" aria-hidden="true" />
+            {t.label}
+            {t.id === 'info' && !eng.infoSubmittedDate && <span className="h-2 w-2 rounded-full bg-gold" aria-label="needs attention" />}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'organizer' && (
+        <PortalOrganizer token={token} engagementId={eng.id} onError={(err) => handleError(err)} />
+      )}
+
+      {tab === 'info' && (
+        <ClientInfoForm
+          key={eng.id}
+          token={token}
+          engagementId={eng.id}
+          taxYear={eng.taxYear}
+          submittedDate={eng.infoSubmittedDate}
+          onSubmitted={(data) => setDashboard(data)}
+          onError={(err) => handleError(err)}
+        />
+      )}
+
+      {tab === 'return' && (<>
+      {!eng.infoSubmittedDate && (
+        <div className="flex flex-col gap-4 rounded-md border border-gold/50 bg-gold-soft px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-charcoal">
+            <span className="font-semibold text-navy">Please complete your client information.</span> We need it for your{' '}
+            {eng.taxYear} return: names, SSNs, address, residency and dependents.
+          </p>
+          <button type="button" onClick={() => setTab('info')} className="inline-flex shrink-0 items-center gap-1.5 rounded-sm bg-navy px-4 py-2 text-sm font-semibold text-white hover:bg-slateblue">
+            Complete now <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
       {/* Status */}
       <section className="bg-white rounded-md shadow-sm border border-gray-100 p-6 md:p-8">
         <h3 className="font-serif text-xl text-navy mb-4">Where your return stands</h3>
@@ -629,6 +684,7 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
           </ul>
         )}
       </section>
+      </>)}
     </div>
   );
 };

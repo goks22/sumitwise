@@ -1,63 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Info, Calendar, TrendingUp, Home, Briefcase, Landmark, Users, Receipt, ShieldCheck, DollarSign } from 'lucide-react';
 
-type FilingStatus = 'SINGLE' | 'MFJ' | 'HEAD_OF_HOUSEHOLD';
-
-// 2025 Tax Brackets (IRS Rev. Proc. 24-40)
-const TAX_BRACKETS_2025 = {
-  SINGLE: [
-    { limit: 11925, rate: 0.10 },
-    { limit: 48475, rate: 0.12 },
-    { limit: 103350, rate: 0.22 },
-    { limit: 197300, rate: 0.24 },
-    { limit: 250525, rate: 0.32 },
-    { limit: 626350, rate: 0.35 },
-    { limit: Infinity, rate: 0.37 },
-  ],
-  MFJ: [
-    { limit: 23850, rate: 0.10 },
-    { limit: 96950, rate: 0.12 },
-    { limit: 206700, rate: 0.22 },
-    { limit: 394600, rate: 0.24 },
-    { limit: 501050, rate: 0.32 },
-    { limit: 751600, rate: 0.35 },
-    { limit: Infinity, rate: 0.37 },
-  ],
-  HEAD_OF_HOUSEHOLD: [
-    { limit: 17000, rate: 0.10 },
-    { limit: 64850, rate: 0.12 },
-    { limit: 103350, rate: 0.22 },
-    { limit: 197300, rate: 0.24 },
-    { limit: 250500, rate: 0.32 },
-    { limit: 626350, rate: 0.35 },
-    { limit: Infinity, rate: 0.37 },
-  ]
-};
-
-// 2025 Long Term Capital Gains Brackets (Preferential Treatment)
-const LTCG_BRACKETS_2025 = {
-  SINGLE: [
-    { limit: 48350, rate: 0.0 },
-    { limit: 533400, rate: 0.15 },
-    { limit: Infinity, rate: 0.20 }
-  ],
-  MFJ: [
-    { limit: 96700, rate: 0.0 },
-    { limit: 600050, rate: 0.15 },
-    { limit: Infinity, rate: 0.20 }
-  ],
-  HEAD_OF_HOUSEHOLD: [
-    { limit: 64750, rate: 0.0 },
-    { limit: 566700, rate: 0.15 },
-    { limit: Infinity, rate: 0.20 }
-  ]
-};
-
-const STANDARD_DEDUCTION_2025 = {
-  SINGLE: 15750,
-  MFJ: 31500,
-  HEAD_OF_HOUSEHOLD: 23625,
-};
+import { computeTax, STANDARD_DEDUCTION, CHARITY_NON_ITEMIZER, TAX_YEAR } from '../lib/tax2026';
+import type { FilingStatus, TaxResult } from '../lib/tax2026';
 
 interface FormState {
   filingStatus: FilingStatus;
@@ -90,6 +35,9 @@ interface FormState {
   itemizedOther: number;
   adjustments: number;
   childCredits: number;
+  otherDependents: number;
+  qualifiedTips: number;
+  overtimePremium: number;
 }
 
 const initialState: FormState = {
@@ -122,21 +70,11 @@ const initialState: FormState = {
   itemizedDonations: 0,
   itemizedOther: 0,
   adjustments: 0,
-  childCredits: 0
+  childCredits: 0,
+  otherDependents: 0,
+  qualifiedTips: 0,
+  overtimePremium: 0
 };
-
-interface CalculationResult {
-  totalIncome: number;
-  agi: number;
-  deductionAmount: number;
-  taxableIncome: number;
-  ordinaryTax: number;
-  ltcgTax: number;
-  totalTax: number;
-  effectiveRate: number;
-  marginalRate: number;
-  saltCap: number;
-}
 
 // InputField moved outside of TaxCalculator to prevent focus loss issues
 const InputField = React.memo(({ 
@@ -178,81 +116,37 @@ interface TaxCalculatorProps {
 const TaxCalculator: React.FC<TaxCalculatorProps> = ({ onSchedule }) => {
   const [form, setForm] = useState<FormState>(initialState);
   const [inputStrings, setInputStrings] = useState<Record<string, string>>({});
-  const [result, setResult] = useState<CalculationResult | null>(null);
+  const [result, setResult] = useState<TaxResult | null>(null);
+  const [taxpayer65, setTaxpayer65] = useState(false);
+  const [spouse65, setSpouse65] = useState(false);
 
   const calculateTax = useCallback(() => {
     const netBusinessIncome = form.bizRevenue - (form.bizAdvertising + form.bizSalary + form.bizTravelMeals + form.bizRent + form.bizUtilities + form.bizOffice + form.bizRepairs + form.bizDepreciation + form.bizOther);
     const netRentalIncome = form.rentReceived - (form.rentMortgage + form.rentInsurance + form.rentDepreciation + form.rentRepairs + form.rentOther);
-    
-    const totalIncome = form.w2Income + form.interestIncome + form.dividendIncome + netBusinessIncome + netRentalIncome + form.shortTermCapitalGains + form.longTermCapitalGains + form.iraDistribution;
-    const agi = Math.max(0, totalIncome - form.adjustments);
-
-    const initialSaltCap = (form.filingStatus === 'MFJ' || form.filingStatus === 'HEAD_OF_HOUSEHOLD') ? 40000 : 20000;
-    const phaseOutStart = (form.filingStatus === 'MFJ' || form.filingStatus === 'HEAD_OF_HOUSEHOLD') ? 500000 : 250000;
-    
-    let currentSaltCap = initialSaltCap;
-    if (totalIncome > phaseOutStart) {
-      const excess = totalIncome - phaseOutStart;
-      const reduction = excess * 0.30;
-      currentSaltCap = Math.max(10000, initialSaltCap - reduction);
-    }
-
-    let deductionAmount = 0;
-    if (form.deductionType === 'STANDARD') {
-      deductionAmount = STANDARD_DEDUCTION_2025[form.filingStatus];
-    } else {
-      const allowedSALT = Math.min(form.itemizedSALT, currentSaltCap);
-      deductionAmount = form.itemizedMortgage + allowedSALT + form.itemizedDonations + form.itemizedOther;
-    }
-
-    const taxableIncome = Math.max(0, agi - deductionAmount);
-    const ordinaryTaxable = Math.max(0, taxableIncome - form.longTermCapitalGains);
-    const ltcgTaxable = form.longTermCapitalGains;
-
-    let ordinaryTax = 0;
-    let previousLimit = 0;
-    let marginalRate = 0;
-    const brackets = TAX_BRACKETS_2025[form.filingStatus];
-    for (const bracket of brackets) {
-      if (ordinaryTaxable > previousLimit) {
-        const taxableInBracket = Math.min(ordinaryTaxable, bracket.limit) - previousLimit;
-        ordinaryTax += taxableInBracket * bracket.rate;
-        marginalRate = bracket.rate;
-        previousLimit = bracket.limit;
-      }
-    }
-
-    let ltcgTax = 0;
-    const ltcgBrackets = LTCG_BRACKETS_2025[form.filingStatus];
-    const stackStart = ordinaryTaxable;
-    const stackEnd = taxableIncome;
-    
-    if (ltcgTaxable > 0 && stackEnd > stackStart) {
-      let prevLtcgLimit = 0;
-      for (const bracket of ltcgBrackets) {
-        const start = Math.max(stackStart, prevLtcgLimit);
-        const end = Math.min(stackEnd, bracket.limit);
-        if (end > start) ltcgTax += (end - start) * bracket.rate;
-        prevLtcgLimit = bracket.limit;
-      }
-    }
-
-    const totalTaxBeforeCredits = ordinaryTax + ltcgTax;
-    const finalTax = Math.max(0, totalTaxBeforeCredits - (form.childCredits * 2200));
-
-    setResult({
-      totalIncome,
-      agi,
-      deductionAmount,
-      taxableIncome,
-      ordinaryTax,
-      ltcgTax,
-      totalTax: finalTax,
-      effectiveRate: totalIncome > 0 ? (finalTax / totalIncome) * 100 : 0,
-      marginalRate: marginalRate * 100,
-      saltCap: currentSaltCap
-    });
-  }, [form]);
+    setResult(computeTax({
+      filingStatus: form.filingStatus,
+      w2Income: form.w2Income,
+      interestIncome: form.interestIncome,
+      dividendIncome: form.dividendIncome,
+      iraDistribution: form.iraDistribution,
+      netBusinessIncome,
+      netRentalIncome,
+      shortTermCapitalGains: form.shortTermCapitalGains,
+      longTermCapitalGains: form.longTermCapitalGains,
+      adjustments: form.adjustments,
+      deductionType: form.deductionType,
+      itemizedMortgage: form.itemizedMortgage,
+      itemizedSALT: form.itemizedSALT,
+      itemizedOther: form.itemizedOther,
+      charitableCash: form.itemizedDonations,
+      qualifyingChildren: Math.floor(form.childCredits),
+      otherDependents: Math.floor(form.otherDependents),
+      taxpayer65,
+      spouse65,
+      qualifiedTips: form.qualifiedTips,
+      overtimePremium: form.overtimePremium,
+    }));
+  }, [form, taxpayer65, spouse65]);
 
   useEffect(() => { calculateTax(); }, [calculateTax]);
 
@@ -279,8 +173,9 @@ const TaxCalculator: React.FC<TaxCalculatorProps> = ({ onSchedule }) => {
           <p className="eyebrow-on-dark">Resources</p>
           <h1 className="heading-xl mt-4 text-white">Tax Estimator</h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/75">
-            Enter your 2025 financial profile below for a projection of your federal tax liability. Capital gains are
-            calculated with preferential rate stacking.
+            Enter your {TAX_YEAR} financial profile for a projection of your federal income tax, using {TAX_YEAR} brackets and
+            the One, Big, Beautiful Bill Act changes: the $40,400 SALT cap, the senior deduction, and deductions for tips,
+            overtime and charitable gifts.
           </p>
         </div>
       </div>
@@ -314,6 +209,18 @@ const TaxCalculator: React.FC<TaxCalculatorProps> = ({ onSchedule }) => {
                   </button>
                 ))}
               </div>
+              <div className="mt-6 flex flex-wrap gap-6 text-sm text-charcoal">
+                <label className="inline-flex items-center gap-2.5 cursor-pointer">
+                  <input type="checkbox" checked={taxpayer65} onChange={(e) => setTaxpayer65(e.target.checked)} className="h-4 w-4 accent-navy" />
+                  I am 65 or older by Dec 31, {TAX_YEAR}
+                </label>
+                {form.filingStatus === 'MFJ' && (
+                  <label className="inline-flex items-center gap-2.5 cursor-pointer">
+                    <input type="checkbox" checked={spouse65} onChange={(e) => setSpouse65(e.target.checked)} className="h-4 w-4 accent-navy" />
+                    My spouse is 65 or older
+                  </label>
+                )}
+              </div>
             </div>
 
             {/* Comprehensive Income Entry */}
@@ -325,6 +232,14 @@ const TaxCalculator: React.FC<TaxCalculatorProps> = ({ onSchedule }) => {
                   <InputField label="Taxable Interest" field="interestIncome" value={getInputValue('interestIncome')} onChange={handleInputChange} icon={Landmark} />
                   <InputField label="Ordinary Dividends" field="dividendIncome" value={getInputValue('dividendIncome')} onChange={handleInputChange} icon={TrendingUp} />
                   <InputField label="Retirement Distributions" field="iraDistribution" value={getInputValue('iraDistribution')} onChange={handleInputChange} icon={Receipt} />
+                  <div>
+                    <InputField label="Qualified Tips (included in wages)" field="qualifiedTips" value={getInputValue('qualifiedTips')} onChange={handleInputChange} icon={DollarSign} />
+                    <p className="mt-1.5 text-[11px] text-muted">Deductible up to $25,000 in tipped occupations</p>
+                  </div>
+                  <div>
+                    <InputField label="Overtime Premium (included in wages)" field="overtimePremium" value={getInputValue('overtimePremium')} onChange={handleInputChange} icon={DollarSign} />
+                    <p className="mt-1.5 text-[11px] text-muted">Only the extra &ldquo;half&rdquo; of time-and-a-half; up to $12,500 ($25,000 joint)</p>
+                  </div>
                 </div>
               </div>
 
@@ -404,19 +319,32 @@ const TaxCalculator: React.FC<TaxCalculatorProps> = ({ onSchedule }) => {
                         SALT CAP APPLIED: ${result?.saltCap.toLocaleString()}
                       </div>
                     </div>
-                    <InputField label="Donations" field="itemizedDonations" value={getInputValue('itemizedDonations')} onChange={handleInputChange} />
                     <InputField label="Other Items" field="itemizedOther" value={getInputValue('itemizedOther')} onChange={handleInputChange} />
                   </div>
                 ) : (
                   <div className="bg-brand-50/50 p-8 rounded-md border-2 border-dashed border-brand-200 text-center mb-10">
                     <p className="text-brand-900 font-black text-xs uppercase tracking-widest mb-2 opacity-60">Automatic Deduction Applied</p>
-                    <p className="text-3xl font-black text-brand-900">${STANDARD_DEDUCTION_2025[form.filingStatus].toLocaleString()}</p>
+                    <p className="text-3xl font-black text-brand-900">${STANDARD_DEDUCTION[form.filingStatus].toLocaleString()}</p>
+                    <p className="mt-2 text-xs text-muted">Plus up to ${CHARITY_NON_ITEMIZER[form.filingStatus].toLocaleString()} for cash gifts to charity</p>
                   </div>
                 )}
 
                 <div className="pt-8 border-t border-gray-100 grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <InputField label="# Child Tax Credits" field="childCredits" value={getInputValue('childCredits')} onChange={handleInputChange} icon={Users} />
+                  <div>
+                    <InputField label="Cash Gifts to Charity" field="itemizedDonations" value={getInputValue('itemizedDonations')} onChange={handleInputChange} />
+                    <p className="mt-1.5 text-[11px] text-muted">
+                      {form.deductionType === 'ITEMIZED' ? 'Itemizers: the first 0.5% of AGI is not deductible' : `Non-itemizers: deductible up to $${CHARITY_NON_ITEMIZER[form.filingStatus].toLocaleString()}`}
+                    </p>
+                  </div>
                   <InputField label="Income Adjustments" field="adjustments" value={getInputValue('adjustments')} onChange={handleInputChange} icon={ShieldCheck} />
+                  <div>
+                    <InputField label="Children Under 17 (number)" field="childCredits" value={getInputValue('childCredits')} onChange={handleInputChange} icon={Users} />
+                    <p className="mt-1.5 text-[11px] text-muted">$2,200 child tax credit each</p>
+                  </div>
+                  <div>
+                    <InputField label="Other Dependents (number)" field="otherDependents" value={getInputValue('otherDependents')} onChange={handleInputChange} icon={Users} />
+                    <p className="mt-1.5 text-[11px] text-muted">$500 credit each</p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -436,11 +364,19 @@ const TaxCalculator: React.FC<TaxCalculatorProps> = ({ onSchedule }) => {
                 </div>
                 <div className="flex justify-between items-center text-sm">
                   <span className="text-gray-500 font-bold uppercase tracking-widest text-[10px]">Total Deductions</span>
-                  <span className="text-green-600 font-black">-${result?.deductionAmount.toLocaleString()}</span>
+                  <span className="text-green-700 font-black">-${result ? Math.round(result.totalDeductions).toLocaleString() : 0}</span>
                 </div>
+                {result && result.seniorDeduction + result.tipsDeduction + result.overtimeDeduction + result.charityDeduction > 0 && (
+                  <ul className="-mt-2 space-y-1 text-[11px] text-muted">
+                    {result.seniorDeduction > 0 && <li className="flex justify-between"><span>incl. senior deduction</span><span>${Math.round(result.seniorDeduction).toLocaleString()}</span></li>}
+                    {result.tipsDeduction > 0 && <li className="flex justify-between"><span>incl. tips deduction</span><span>${Math.round(result.tipsDeduction).toLocaleString()}</span></li>}
+                    {result.overtimeDeduction > 0 && <li className="flex justify-between"><span>incl. overtime deduction</span><span>${Math.round(result.overtimeDeduction).toLocaleString()}</span></li>}
+                    {result.charityDeduction > 0 && <li className="flex justify-between"><span>incl. charitable gifts</span><span>${Math.round(result.charityDeduction).toLocaleString()}</span></li>}
+                  </ul>
+                )}
                 <div className="flex justify-between items-center text-sm pb-4 border-b border-gray-50">
                   <span className="text-gray-500 font-bold uppercase tracking-widest text-[10px]">Taxable Basis</span>
-                  <span className="text-brand-900 font-black">${result?.taxableIncome.toLocaleString()}</span>
+                  <span className="text-brand-900 font-black">${result ? Math.round(result.taxableIncome).toLocaleString() : 0}</span>
                 </div>
 
                 <div className="py-6 space-y-4">
@@ -452,8 +388,14 @@ const TaxCalculator: React.FC<TaxCalculatorProps> = ({ onSchedule }) => {
                     <div className="text-[10px] font-black text-brand-500 uppercase tracking-widest">Investment Layer</div>
                     <div className="text-xl font-bold text-brand-600">${result?.ltcgTax.toLocaleString(undefined, {maximumFractionDigits: 0})}</div>
                   </div>
+                  {result && result.credits > 0 && (
+                    <div className="flex justify-between items-end">
+                      <div className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Child &amp; Dependent Credits</div>
+                      <div className="text-xl font-bold text-green-700">-${Math.round(result.credits).toLocaleString()}</div>
+                    </div>
+                  )}
                   <div className="pt-6 mt-6 border-t border-gray-100">
-                    <div className="text-[11px] font-black text-gray-500 uppercase tracking-widest mb-2">Estimated 2025 Liability</div>
+                    <div className="text-[11px] font-black text-gray-500 uppercase tracking-widest mb-2">Estimated {TAX_YEAR} Liability</div>
                     <div className="text-6xl font-black text-brand-900 tracking-tighter">${result?.totalTax.toLocaleString(undefined, {maximumFractionDigits: 0})}</div>
                   </div>
                 </div>
@@ -481,7 +423,7 @@ const TaxCalculator: React.FC<TaxCalculatorProps> = ({ onSchedule }) => {
                 <div className="mt-10 space-y-6">
                   <div className="bg-amber-50 p-5 rounded-md border border-amber-100 text-[11px] text-amber-800 leading-relaxed font-medium italic flex">
                     <Info className="w-5 h-5 mr-3 shrink-0 mt-0.5 text-amber-500" />
-                    <p>Includes dynamic SALT phase-outs and 2025 IRS stacking rules. This model utilizes preferential rates for LTCG based on your specific income layer.</p>
+                    <p>Uses {TAX_YEAR} IRS brackets (Rev. Proc. 2025-32), the $40,400 SALT cap phase-down above $505,000, the 0.5% charitable floor and 35% limit for itemizers, and income phase-outs for the senior, tips, overtime and child credits. Not included: self-employment tax, net investment income tax, AMT, refundable credits and state tax.</p>
                   </div>
 
                   <div className="border-t border-gray-100 pt-6">
