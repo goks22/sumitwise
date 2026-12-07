@@ -26,6 +26,9 @@ export interface Engagement {
   clientName: string;
   stage: string;
   message: string;
+  docsComplete: boolean;
+  docsCompleteDate: string;
+  canMarkComplete: boolean;
   steps: PortalStep[];
   documents: PortalDocument[];
   uploads: PortalUpload[];
@@ -90,6 +93,9 @@ export const portalApi = {
 
   finishUpload: (token: string, engagementId: string, names: string[]) =>
     call<Dashboard>('finishUpload', { token, engagementId, names }),
+
+  markComplete: (token: string, engagementId: string) =>
+    call<Dashboard>('markComplete', { token, engagementId }),
 
   download: (token: string, engagementId: string, fileId: string) =>
     call<{ name: string; type: string; data: string }>('download', { token, engagementId, fileId }),
