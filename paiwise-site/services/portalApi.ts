@@ -30,16 +30,50 @@ export interface Engagement {
   docsCompleteDate: string;
   canMarkComplete: boolean;
   infoSubmittedDate: string;
+  letterSigned: boolean;
+  letterSignedDate: string;
+  letterPrompt: boolean;
   taxYear: string;
   steps: PortalStep[];
   documents: PortalDocument[];
   uploads: PortalUpload[];
 }
 
+export interface ServiceArea {
+  show: boolean;
+  upload: boolean;
+}
+
+export type AreaName = 'Bookkeeping' | 'Payroll';
+
 export interface Dashboard {
   greeting: string;
   hasOrganizer: boolean;
+  services?: { tax: boolean; bookkeeping: ServiceArea; payroll: ServiceArea };
+  businesses?: { id: string; name: string; bookkeeping: boolean; payroll: boolean }[];
   engagements: Engagement[];
+}
+
+export interface LetterSignature {
+  name: string;
+  date: string;
+}
+
+export interface EngagementLetter {
+  engagementId: string;
+  taxYear: string;
+  date: string;
+  paragraphs: string[];
+  signatures: { taxpayer: LetterSignature | null; spouse: LetterSignature | null };
+  signed: boolean;
+}
+
+export type SignerRole = 'taxpayer' | 'spouse';
+
+export interface DownloadedFile {
+  name: string;
+  type: string;
+  data: string;
 }
 
 export interface OrganizerFile {
@@ -178,10 +212,38 @@ export const portalApi = {
     call<Dashboard>('markComplete', { token, engagementId }),
 
   download: (token: string, engagementId: string, fileId: string) =>
-    call<{ name: string; type: string; data: string }>('download', { token, engagementId, fileId }),
+    call<DownloadedFile>('download', { token, engagementId, fileId }),
+
+  orgUpload: (token: string, area: AreaName, file: { name: string; type: string; data: string }) =>
+    call<{ ok: boolean; name: string }>('orgUpload', { token, area, file }),
+
+  orgFinishUpload: (token: string, area: AreaName, names: string[]) =>
+    call<Dashboard>('orgFinishUpload', { token, area, names }),
+
+  letter: (token: string, engagementId: string) => call<EngagementLetter>('letter', { token, engagementId }),
+
+  signLetter: (token: string, engagementId: string, signature: { role: SignerRole; name: string; agree: boolean }) =>
+    call<{ letter: EngagementLetter; dashboard: Dashboard }>('signLetter', { token, engagementId, signature }),
+
+  letterPdf: (token: string, engagementId: string) => call<DownloadedFile>('letterPdf', { token, engagementId }),
 
   signOut: (token: string) => call<{ ok: boolean }>('signOut', { token }),
 };
+
+/** Saves a file returned by the portal to the visitor's device. */
+export function saveDownloadedFile(file: DownloadedFile) {
+  const bin = atob(file.data);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const url = URL.createObjectURL(new Blob([bytes], { type: file.type || 'application/octet-stream' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = file.name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
 
 export const MAX_UPLOAD_MB = 20;
 export const ALLOWED_EXTENSIONS = [
