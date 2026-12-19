@@ -19,17 +19,17 @@ interface Option {
 }
 
 const OPTIONS: Option[] = [
-  { icon: UploadCloud, title: 'Upload tax documents', text: 'Sign in and upload W-2s, 1099s and other documents straight into your private folder.', action: { label: 'Sign in to upload', to: '/portal#sign-in' } },
+  { icon: UploadCloud, title: 'Upload documents', text: 'Sign in and upload tax, bookkeeping and payroll documents straight into your private folder.', action: { label: 'Sign in to upload', to: '/portal#sign-in' } },
   { icon: FileCheck2, title: 'Access completed tax returns', text: 'Download your draft for review and your final return once we share them.', action: { label: 'Sign in to view', to: '/portal#sign-in' } },
-  { icon: ClipboardList, title: 'Your organizer', text: 'Tax, bookkeeping and payroll documents we share with you, organized by year and quarter.', action: { label: 'Sign in to view', to: '/portal#sign-in' } },
-  { icon: FileSignature, title: 'Engagement letters', text: 'Reviewing engagement letters in the portal is coming soon. Until then, we’ll share yours with you directly.', action: { label: 'Ask about your letter', to: '/contact' }, soon: true },
+  { icon: ClipboardList, title: 'Your organizer', text: 'Tax, bookkeeping and payroll documents we share with you, organized by year and quarter. We email you when something new arrives.', action: { label: 'Sign in to view', to: '/portal#sign-in' } },
+  { icon: FileSignature, title: 'Engagement letters', text: 'Review your engagement letter and sign it electronically, then download a signed copy.', action: { label: 'Sign in to sign', to: '/portal#sign-in' } },
   { icon: MessageSquare, title: 'Contact the firm', text: 'Questions about your return or the portal? We’re glad to help.', action: { label: 'Contact us', to: '/contact' } },
 ];
 
 const PortalPage: React.FC = () => {
   usePageMeta(
     'Client Portal | SumitWise Accounting and Consulting LLC',
-    'Sign in to the SumitWise Client Portal to upload documents securely, track your return and download completed returns.'
+    'Sign in to the SumitWise Client Portal to upload documents securely, track your return, sign your engagement letter and download completed returns and reports.'
   );
   const [signedIn, setSignedIn] = useState(false);
   const portalLive = CLIENT_PORTAL_URL.trim() !== '';

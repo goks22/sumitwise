@@ -1,13 +1,19 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check, CheckCircle2, ClipboardList, Download, FileText, FolderOpen, Loader2, LogOut, Mail, UploadCloud, UserRound, X } from 'lucide-react';
-import PortalOrganizer from './PortalOrganizer';
-import ClientInfoForm from './ClientInfoForm';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
-  ALLOWED_EXTENSIONS,
+  ArrowRight, BookOpen, Check, CheckCircle2, ClipboardList, Download, FileSignature, FileText, FolderOpen,
+  Landmark, Loader2, LogOut, Mail, UserRound, Users,
+} from 'lucide-react';
+import PortalOrganizer from './PortalOrganizer';
+import PortalUploadBox from './PortalUploadBox';
+import ClientInfoForm from './ClientInfoForm';
+import EngagementLetter from './EngagementLetter';
+import {
+  AreaName,
   Dashboard,
   Engagement,
-  MAX_UPLOAD_MB,
+  Organizer,
   portalApi,
+  saveDownloadedFile,
   SessionExpiredError,
 } from '../services/portalApi';
 import { CONTACT_PHONE } from '../config';
@@ -17,13 +23,21 @@ const SESSION_KEY = 'sumitwise-portal-session';
 
 type View = 'email' | 'code' | 'dashboard';
 type Notice = { kind: 'info' | 'error' | 'success'; text: string } | null;
-type QueueStatus = 'ready' | 'uploading' | 'done' | 'error';
-interface QueueItem {
-  key: string;
-  file: File;
-  status: QueueStatus;
-  note: string;
-}
+type Section = 'tax' | 'bookkeeping' | 'payroll';
+type TaxTab = 'return' | 'letter' | 'info' | 'docs';
+
+const AREA_COPY: Record<AreaName, { upload: string; uploadHint: string; docsIntro: string }> = {
+  Bookkeeping: {
+    upload: 'Upload bookkeeping documents',
+    uploadHint: 'Bank and credit card statements, receipts, invoices, loan statements and anything else we need for your books.',
+    docsIntro: 'Financial statements and reports we share with you, such as profit and loss statements and balance sheets, plus the files you\u2019ve uploaded.',
+  },
+  Payroll: {
+    upload: 'Upload payroll documents',
+    uploadHint: 'Timesheets, new-hire paperwork, pay changes and anything else we need to run payroll.',
+    docsIntro: 'Payroll reports and filings we share with you, such as Forms 941, W-2s and 1099s, plus the files you\u2019ve uploaded.',
+  },
+};
 
 interface PortalAppProps {
   requestAccessHref: string;
@@ -43,22 +57,6 @@ const NoticeBox: React.FC<{ notice: Notice }> = ({ notice }) =>
     </div>
   ) : null;
 
-const readAsBase64 = (file: File) =>
-  new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
-    reader.onerror = () => reject(new Error('Could not read this file.'));
-    reader.readAsDataURL(file);
-  });
-
-const checkFile = (file: File): string | null => {
-  const ext = file.name.includes('.') ? file.name.split('.').pop()!.toLowerCase() : '';
-  if (!ALLOWED_EXTENSIONS.includes(ext)) return 'File type not accepted';
-  if (file.size === 0) return 'Empty file';
-  if (file.size > MAX_UPLOAD_MB * 1024 * 1024) return `Larger than ${MAX_UPLOAD_MB} MB`;
-  return null;
-};
-
 const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChange }) => {
   const [view, setView] = useState<View>('email');
   const [email, setEmail] = useState('');
@@ -71,15 +69,14 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
   const [codeHint, setCodeHint] = useState('');
   const [restoring, setRestoring] = useState(true);
 
-  const [queue, setQueue] = useState<QueueItem[]>([]);
-  const [uploading, setUploading] = useState(false);
-  const [uploadNotice, setUploadNotice] = useState<Notice>(null);
-  const [dragOver, setDragOver] = useState(false);
   const [downloadingId, setDownloadingId] = useState('');
-  const [tab, setTab] = useState<'return' | 'organizer' | 'info'>('return');
+  const [section, setSection] = useState<Section>('tax');
+  const [tab, setTab] = useState<TaxTab>('return');
   const [allUploaded, setAllUploaded] = useState(false);
   const [completing, setCompleting] = useState(false);
-  const fileInput = useRef<HTMLInputElement>(null);
+  const [organizer, setOrganizer] = useState<Organizer | null>(null);
+  const [orgLoading, setOrgLoading] = useState(false);
+  const [docsNotice, setDocsNotice] = useState<Notice>(null);
 
   useEffect(() => {
     onSignedInChange?.(view === 'dashboard');
@@ -89,8 +86,8 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
     try { sessionStorage.removeItem(SESSION_KEY); } catch { /* storage unavailable */ }
     setToken('');
     setDashboard(null);
-    setQueue([]);
-    setUploadNotice(null);
+    setOrganizer(null);
+    setDocsNotice(null);
     setView('email');
     setNotice({ kind, text });
   }, []);
@@ -107,13 +104,15 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
   );
 
   const showDashboard = (data: Dashboard, sessionToken: string) => {
-    if (!data.engagements.length) {
-      signedOut('We couldn’t find an active return for this email. Please contact us.');
+    const sections = sectionsFor(data);
+    if (!sections.length) {
+      signedOut('We couldn’t find an active account for this email. Please contact us.');
       return;
     }
     setDashboard(data);
+    setSection((current) => (sections.includes(current) ? current : sections[0]));
     setEngagementId((current) =>
-      data.engagements.some((e) => e.id === current) ? current : data.engagements[0].id
+      data.engagements.some((e) => e.id === current) ? current : data.engagements[0]?.id || ''
     );
     setToken(sessionToken);
     setView('dashboard');
@@ -196,19 +195,37 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
     signedOut('You have signed out.', 'success');
   };
 
+  // ---- Organizer (Tax documents, Bookkeeping, Payroll) ----
+  const loadOrganizer = useCallback(async () => {
+    if (!token) return;
+    setOrgLoading(true);
+    try {
+      setOrganizer(await portalApi.organizer(token));
+    } catch (err) {
+      handleError(err);
+    } finally {
+      setOrgLoading(false);
+    }
+  }, [token, handleError]);
+
+  const needsOrganizer = view === 'dashboard' && (section !== 'tax' || tab === 'docs');
+  useEffect(() => {
+    if (needsOrganizer && !organizer && !orgLoading) loadOrganizer();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [needsOrganizer]);
+
   // ---- "I've uploaded everything" ----
   useEffect(() => { setAllUploaded(false); }, [engagementId]);
 
-  const confirmComplete = async (engId: string) => {
+  const confirmComplete = async (engId: string, setNote: (n: Notice) => void) => {
     if (!allUploaded || completing) return;
     setCompleting(true);
     try {
       const data = await portalApi.markComplete(token, engId);
       setDashboard(data);
-      setQueue((q) => q.filter((x) => x.status !== 'done'));
-      setUploadNotice({ kind: 'success', text: 'Thank you! We\u2019ve been notified that your documents are complete.' });
+      setNote({ kind: 'success', text: 'Thank you! We\u2019ve been notified that your documents are complete.' });
     } catch (err) {
-      handleError(err, setUploadNotice);
+      handleError(err, setNote);
     } finally {
       setCompleting(false);
       setAllUploaded(false);
@@ -219,88 +236,11 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
   const download = async (eng: Engagement, docId: string) => {
     setDownloadingId(docId);
     try {
-      const file = await portalApi.download(token, eng.id, docId);
-      const bin = atob(file.data);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      const url = URL.createObjectURL(new Blob([bytes], { type: file.type || 'application/octet-stream' }));
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = file.name;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      saveDownloadedFile(await portalApi.download(token, eng.id, docId));
     } catch (err) {
-      handleError(err, setUploadNotice);
+      handleError(err, setDocsNotice);
     } finally {
       setDownloadingId('');
-    }
-  };
-
-  // ---- Uploads ----
-  const addFiles = (list: FileList | null) => {
-    if (!list || uploading) return;
-    const added: QueueItem[] = Array.from(list).map((file, i) => {
-      const problem = checkFile(file);
-      return {
-        key: `${Date.now()}-${i}-${file.name}`,
-        file,
-        status: problem ? 'error' : 'ready',
-        note: problem || 'Ready',
-      };
-    });
-    setQueue((q) => [...q.filter((x) => x.status !== 'done'), ...added]);
-    setUploadNotice(null);
-  };
-
-  const setItem = (key: string, status: QueueStatus, note: string) =>
-    setQueue((q) => q.map((x) => (x.key === key ? { ...x, status, note } : x)));
-
-  const uploadAll = async () => {
-    const todo = queue.filter((x) => x.status === 'ready');
-    if (!todo.length || uploading) return;
-    const engId = engagementId;
-    setUploading(true);
-    setUploadNotice({ kind: 'info', text: 'Uploading… please keep this page open.' });
-    const saved: string[] = [];
-    let failed = 0;
-
-    for (const item of todo) {
-      setItem(item.key, 'uploading', 'Uploading…');
-      try {
-        const data = await readAsBase64(item.file);
-        const res = await portalApi.upload(token, engId, { name: item.file.name, type: item.file.type, data });
-        saved.push(res.name);
-        setItem(item.key, 'done', 'Uploaded');
-      } catch (err) {
-        if (err instanceof SessionExpiredError) { setUploading(false); handleError(err); return; }
-        failed++;
-        const msg = err instanceof Error ? err.message : 'Failed';
-        setItem(item.key, 'error', msg.length > 70 ? 'Failed' : msg);
-      }
-    }
-
-    if (!saved.length) {
-      setUploading(false);
-      setUploadNotice({ kind: 'error', text: `The upload didn’t work. Please try again, or call us at ${CONTACT_PHONE}.` });
-      return;
-    }
-    try {
-      const data = await portalApi.finishUpload(token, engId, saved);
-      setDashboard(data);
-      const current = data.engagements.find((e) => e.id === engId);
-      setUploadNotice({
-        kind: failed ? 'error' : 'success',
-        text:
-          `${saved.length} file${saved.length === 1 ? '' : 's'} uploaded. Thank you! We\u2019ve emailed you a confirmation.` +
-          (failed ? ` ${failed} could not be uploaded; see the list above.` : '') +
-          (current && current.canMarkComplete ? ' If that\u2019s everything, tick the box below to let us know.' : ''),
-      });
-    } catch (err) {
-      handleError(err, setUploadNotice);
-    } finally {
-      setUploading(false);
     }
   };
 
@@ -399,18 +339,31 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
 
   const engagements = dashboard?.engagements || [];
   const eng = engagements.find((e) => e.id === engagementId) || engagements[0];
-  if (!eng) return null;
-  const readyCount = queue.filter((x) => x.status === 'ready').length;
+  const sections = dashboard ? sectionsFor(dashboard) : [];
+  const current: Section = sections.includes(section) ? section : sections[0];
+  if (!dashboard || !current) return null;
+  const businesses = dashboard.businesses || [];
+  const areaName: AreaName | null = current === 'bookkeeping' ? 'Bookkeeping' : current === 'payroll' ? 'Payroll' : null;
+  const areaInfo = areaName ? dashboard.services?.[current as 'bookkeeping' | 'payroll'] : undefined;
+  const areaBusinesses = businesses.filter((b) => (current === 'bookkeeping' ? b.bookkeeping : b.payroll)).map((b) => b.name);
+
+  const SECTION_META: Record<Section, { label: string; icon: React.FC<{ className?: string; 'aria-hidden'?: boolean }> }> = {
+    tax: { label: 'Tax', icon: Landmark },
+    bookkeeping: { label: 'Bookkeeping', icon: BookOpen },
+    payroll: { label: 'Payroll', icon: Users },
+  };
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="font-serif text-2xl text-navy">Hi {dashboard?.greeting || 'there'}</h2>
-          <p className="text-gray-500">{eng.title}</p>
+          <h2 className="font-serif text-2xl text-navy">Hi {dashboard.greeting || 'there'}</h2>
+          <p className="text-gray-500">
+            {current === 'tax' && eng ? eng.title : areaBusinesses.join(', ') || SECTION_META[current].label}
+          </p>
         </div>
         <div className="flex items-end gap-3">
-          {engagements.length > 1 && (
+          {current === 'tax' && engagements.length > 1 && eng && (
             <label className="text-sm font-semibold text-gray-700">
               <span className="block mb-1">Showing</span>
               <select
@@ -434,11 +387,42 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
         </div>
       </div>
 
-      <div role="tablist" aria-label="Portal sections" className="flex gap-1 overflow-x-auto border-b border-line">
+      {sections.length > 1 && (
+        <div
+          role="tablist"
+          aria-label="Services"
+          className="grid gap-1 rounded-md bg-navy p-1.5 sm:inline-grid"
+          style={{ gridTemplateColumns: `repeat(${sections.length}, minmax(0, 1fr))` }}
+        >
+          {sections.map((id) => {
+            const meta = SECTION_META[id];
+            const active = id === current;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setSection(id)}
+                className={`inline-flex items-center justify-center gap-2 rounded-sm px-2 py-2.5 text-sm font-semibold transition-colors sm:px-6 ${
+                  active ? 'bg-gold text-navy shadow' : 'text-white/80 hover:bg-white/10 hover:text-white'
+                }`}
+              >
+                <meta.icon className="hidden h-4 w-4 sm:block" aria-hidden={true} />
+                {meta.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {current === 'tax' && eng && (<>
+      <div role="tablist" aria-label="Tax sections" className="flex gap-1 overflow-x-auto border-b border-line">
         {([
-          { id: 'return', label: 'My Return', icon: ClipboardList },
-          { id: 'organizer', label: 'Organizer', icon: FolderOpen },
-          { id: 'info', label: 'My Information', icon: UserRound },
+          { id: 'return', label: 'My Return', icon: ClipboardList, dot: false },
+          { id: 'letter', label: 'Engagement Letter', icon: FileSignature, dot: eng.letterPrompt },
+          { id: 'info', label: 'My Information', icon: UserRound, dot: !eng.infoSubmittedDate },
+          { id: 'docs', label: 'Tax Documents', icon: FolderOpen, dot: false },
         ] as const).map((t) => (
           <button
             key={t.id}
@@ -452,13 +436,32 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
           >
             <t.icon className="h-4 w-4" aria-hidden="true" />
             {t.label}
-            {t.id === 'info' && !eng.infoSubmittedDate && <span className="h-2 w-2 rounded-full bg-gold" aria-label="needs attention" />}
+            {t.dot && <span className="h-2 w-2 rounded-full bg-gold" aria-label="needs attention" />}
           </button>
         ))}
       </div>
 
-      {tab === 'organizer' && (
-        <PortalOrganizer token={token} engagementId={eng.id} onError={(err) => handleError(err)} />
+      {tab === 'docs' && (
+        <PortalOrganizer
+          token={token}
+          area="Tax"
+          data={organizer}
+          loading={orgLoading}
+          onRefresh={loadOrganizer}
+          onError={(err) => handleError(err)}
+          title="Tax documents"
+          intro="Tax returns and other tax documents we share with you, organized by year."
+        />
+      )}
+
+      {tab === 'letter' && (
+        <EngagementLetter
+          key={eng.id}
+          token={token}
+          engagementId={eng.id}
+          onSigned={(data) => setDashboard(data)}
+          onError={(err) => handleError(err)}
+        />
       )}
 
       {tab === 'info' && (
@@ -474,16 +477,21 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
       )}
 
       {tab === 'return' && (<>
+      {eng.letterPrompt && (
+        <ActionBanner
+          title="Please review and sign your engagement letter."
+          text={`It sets out what we\u2019ll do for your ${eng.taxYear} return. It takes about two minutes.`}
+          action="Review and sign"
+          onClick={() => setTab('letter')}
+        />
+      )}
       {!eng.infoSubmittedDate && (
-        <div className="flex flex-col gap-4 rounded-md border border-gold/50 bg-gold-soft px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-charcoal">
-            <span className="font-semibold text-navy">Please complete your client information.</span> We need it for your{' '}
-            {eng.taxYear} return: names, SSNs, address, residency and dependents.
-          </p>
-          <button type="button" onClick={() => setTab('info')} className="inline-flex shrink-0 items-center gap-1.5 rounded-sm bg-navy px-4 py-2 text-sm font-semibold text-white hover:bg-slateblue">
-            Complete now <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
+        <ActionBanner
+          title="Please complete your client information."
+          text={`We need it for your ${eng.taxYear} return: names, SSNs, address, residency and dependents.`}
+          action="Complete now"
+          onClick={() => setTab('info')}
+        />
       )}
 
       {/* Status */}
@@ -541,132 +549,65 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
               </li>
             ))}
           </ul>
+          <NoticeBox notice={docsNotice} />
         </section>
       )}
 
       {/* Upload */}
-      <section className="bg-white rounded-md shadow-sm border border-gray-100 p-6 md:p-8">
-        <h3 className="font-serif text-xl text-navy mb-4">Upload your documents</h3>
-        <div
-          onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
-          onDragLeave={() => setDragOver(false)}
-          onDrop={(e) => { e.preventDefault(); setDragOver(false); addFiles(e.dataTransfer.files); }}
-          className={`rounded-md border-2 border-dashed px-4 py-8 text-center transition ${
-            dragOver ? 'border-brand-600 bg-brand-50' : 'border-gray-300 bg-slate-50'
-          }`}
-        >
-          <UploadCloud className="h-10 w-10 mx-auto text-brand-700 mb-2" />
-          <p className="font-semibold text-gray-900">Drag files here</p>
-          <p className="text-sm text-gray-500 mb-3">or</p>
-          <button
-            type="button"
-            onClick={() => fileInput.current?.click()}
-            disabled={uploading}
-            className="bg-brand-900 hover:bg-brand-800 text-white text-sm font-semibold px-5 py-2.5 rounded-sm"
-          >
-            Choose files
-          </button>
-          <input
-            ref={fileInput}
-            type="file"
-            multiple
-            className="hidden"
-            data-testid="portal-file-input"
-            onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }}
-          />
-          <p className="text-xs text-gray-500 mt-3">
-            PDF, photos, Word, Excel or CSV &middot; up to {MAX_UPLOAD_MB} MB each
-          </p>
-        </div>
-
-        {queue.length > 0 && (
-          <ul className="divide-y divide-gray-100 mt-4">
-            {queue.map((item) => (
-              <li key={item.key} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                <span className="truncate text-gray-800">{item.file.name}</span>
-                <span className="flex items-center shrink-0 gap-3">
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                      item.status === 'done'
-                        ? 'bg-green-100 text-green-800'
-                        : item.status === 'error'
-                        ? 'bg-red-100 text-red-700'
-                        : item.status === 'uploading'
-                        ? 'bg-amber-100 text-amber-800'
-                        : 'bg-gray-100 text-gray-600'
-                    }`}
-                  >
-                    {item.note}
+      <PortalUploadBox
+        key={`tax-${eng.id}`}
+        title="Upload your documents"
+        uploadOne={async (file) => (await portalApi.upload(token, eng.id, file)).name}
+        finish={async (names) => {
+          const data = await portalApi.finishUpload(token, eng.id, names);
+          setDashboard(data);
+          const now = data.engagements.find((e) => e.id === eng.id);
+          return `${names.length} file${names.length === 1 ? '' : 's'} uploaded. Thank you! We\u2019ve emailed you a confirmation.` +
+            (now && now.canMarkComplete ? ' If that\u2019s everything, tick the box below to let us know.' : '');
+        }}
+        onSessionExpired={(err) => handleError(err)}
+        footer={({ uploading, setNotice }) =>
+          eng.docsComplete ? (
+            <div className="mt-6 flex gap-3 rounded-md border border-gold/40 bg-gold-soft px-5 py-4 text-sm text-charcoal">
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-gold-dark" aria-hidden="true" />
+              <p>
+                <span className="font-semibold text-navy">
+                  You told us your documents are complete{eng.docsCompleteDate ? ` (${eng.docsCompleteDate})` : ''}.
+                </span>{' '}
+                If another form arrives, such as a corrected 1099 or a late K-1, you can still upload it here and
+                we&rsquo;ll be notified.
+              </p>
+            </div>
+          ) : eng.canMarkComplete && !uploading ? (
+            <div className="mt-6 rounded-md border border-line bg-ivory px-5 py-5">
+              <label className="flex cursor-pointer items-start gap-3">
+                <input
+                  type="checkbox"
+                  checked={allUploaded}
+                  onChange={(e) => setAllUploaded(e.target.checked)}
+                  className="mt-0.5 h-5 w-5 shrink-0 accent-navy"
+                />
+                <span>
+                  <span className="block font-semibold text-navy">I&rsquo;ve uploaded all my documents for this return</span>
+                  <span className="mt-1 block text-sm text-muted">
+                    Tick this once everything is in: W-2s, 1099s, K-1s, 1098s and anything else. We&rsquo;ll start
+                    preparing your return. You can still add a document later if one arrives.
                   </span>
-                  {!uploading && item.status !== 'done' && (
-                    <button
-                      type="button"
-                      aria-label={`Remove ${item.file.name}`}
-                      onClick={() => setQueue((q) => q.filter((x) => x.key !== item.key))}
-                      className="text-gray-400 hover:text-gray-700"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  )}
                 </span>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {readyCount > 0 && (
-          <button
-            type="button"
-            onClick={uploadAll}
-            disabled={uploading}
-            className="mt-4 w-full inline-flex items-center justify-center bg-gold hover:bg-[#D3B783] disabled:opacity-60 text-navy font-bold py-3.5 px-6 rounded-sm shadow transition"
-          >
-            {uploading && <Loader2 className="h-5 w-5 mr-2 animate-spin" />}
-            Upload {readyCount} file{readyCount === 1 ? '' : 's'}
-          </button>
-        )}
-        <NoticeBox notice={uploadNotice} />
-
-        {eng.docsComplete ? (
-          <div className="mt-6 flex gap-3 rounded-md border border-gold/40 bg-gold-soft px-5 py-4 text-sm text-charcoal">
-            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-gold-dark" aria-hidden="true" />
-            <p>
-              <span className="font-semibold text-navy">
-                You told us your documents are complete{eng.docsCompleteDate ? ` (${eng.docsCompleteDate})` : ''}.
-              </span>{' '}
-              If another form arrives, such as a corrected 1099 or a late K-1, you can still upload it here and
-              we&rsquo;ll be notified.
-            </p>
-          </div>
-        ) : eng.canMarkComplete && !uploading ? (
-          <div className="mt-6 rounded-md border border-line bg-ivory px-5 py-5">
-            <label className="flex cursor-pointer items-start gap-3">
-              <input
-                type="checkbox"
-                checked={allUploaded}
-                onChange={(e) => setAllUploaded(e.target.checked)}
-                className="mt-0.5 h-5 w-5 shrink-0 accent-navy"
-              />
-              <span>
-                <span className="block font-semibold text-navy">I&rsquo;ve uploaded all my documents for this return</span>
-                <span className="mt-1 block text-sm text-muted">
-                  Tick this once everything is in: W-2s, 1099s, K-1s, 1098s and anything else. We&rsquo;ll start
-                  preparing your return. You can still add a document later if one arrives.
-                </span>
-              </span>
-            </label>
-            <button
-              type="button"
-              onClick={() => confirmComplete(eng.id)}
-              disabled={!allUploaded || completing}
-              className="mt-4 inline-flex items-center justify-center bg-navy hover:bg-slateblue disabled:cursor-not-allowed disabled:opacity-40 text-white text-sm font-semibold px-5 py-2.5 rounded-sm transition"
-            >
-              {completing && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-              Let us know
-            </button>
-          </div>
-        ) : null}
-      </section>
+              </label>
+              <button
+                type="button"
+                onClick={() => confirmComplete(eng.id, setNotice)}
+                disabled={!allUploaded || completing}
+                className="mt-4 inline-flex items-center justify-center bg-navy hover:bg-slateblue disabled:cursor-not-allowed disabled:opacity-40 text-white text-sm font-semibold px-5 py-2.5 rounded-sm transition"
+              >
+                {completing && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                Let us know
+              </button>
+            </div>
+          ) : null
+        }
+      />
 
       {/* Uploaded files */}
       <section className="bg-white rounded-md shadow-sm border border-gray-100 p-6 md:p-8">
@@ -685,8 +626,57 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
         )}
       </section>
       </>)}
+      </>)}
+
+      {areaName && (<>
+        <PortalOrganizer
+          token={token}
+          area={areaName}
+          data={organizer}
+          loading={orgLoading}
+          onRefresh={loadOrganizer}
+          onError={(err) => handleError(err)}
+          title="Documents"
+          intro={AREA_COPY[areaName].docsIntro}
+        />
+        {areaInfo?.upload && (
+          <PortalUploadBox
+            key={`area-${areaName}`}
+            title={AREA_COPY[areaName].upload}
+            hint={AREA_COPY[areaName].uploadHint}
+            inputTestId={`${areaName.toLowerCase()}-file-input`}
+            uploadOne={async (file) => (await portalApi.orgUpload(token, areaName, file)).name}
+            finish={async (names) => {
+              const data = await portalApi.orgFinishUpload(token, areaName, names);
+              setDashboard(data);
+              loadOrganizer();
+              return `${names.length} file${names.length === 1 ? '' : 's'} uploaded. Thank you! We\u2019ve emailed you a confirmation, and you\u2019ll find ${names.length === 1 ? 'it' : 'them'} under \u201cYour uploads\u201d above.`;
+            }}
+            onSessionExpired={(err) => handleError(err)}
+          />
+        )}
+      </>)}
     </div>
   );
+};
+
+const ActionBanner: React.FC<{ title: string; text: string; action: string; onClick: () => void }> = ({ title, text, action, onClick }) => (
+  <div className="flex flex-col gap-4 rounded-md border border-gold/50 bg-gold-soft px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+    <p className="text-sm text-charcoal">
+      <span className="font-semibold text-navy">{title}</span> {text}
+    </p>
+    <button type="button" onClick={onClick} className="inline-flex shrink-0 items-center gap-1.5 rounded-sm bg-navy px-4 py-2 text-sm font-semibold text-white hover:bg-slateblue">
+      {action} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+    </button>
+  </div>
+);
+
+const sectionsFor = (d: Dashboard): Section[] => {
+  const out: Section[] = [];
+  if (d.services ? d.services.tax && d.engagements.length > 0 : d.engagements.length > 0) out.push('tax');
+  if (d.services?.bookkeeping.show) out.push('bookkeeping');
+  if (d.services?.payroll.show) out.push('payroll');
+  return out;
 };
 
 export default PortalApp;
