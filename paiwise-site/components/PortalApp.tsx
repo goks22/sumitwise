@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ArrowRight, BookOpen, Check, CheckCircle2, ClipboardList, Download, FileSignature, FileText, FolderOpen,
-  Landmark, Loader2, LogOut, Mail, UserRound, Users,
+  Landmark, Loader2, Lock, LogOut, Mail, ShieldCheck, UserRound, Users,
 } from 'lucide-react';
 import PortalOrganizer from './PortalOrganizer';
 import PortalUploadBox from './PortalUploadBox';
@@ -345,6 +345,9 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
   const businesses = dashboard.businesses || [];
   const areaName: AreaName | null = current === 'bookkeeping' ? 'Bookkeeping' : current === 'payroll' ? 'Payroll' : null;
   const areaInfo = areaName ? dashboard.services?.[current as 'bookkeeping' | 'payroll'] : undefined;
+  const clientNames = Array.from(new Set(
+    [engagements[0]?.clientName || '', ...businesses.map((b) => b.name)].map((n) => n.trim()).filter(Boolean)
+  ));
   const areaBusinesses = businesses.filter((b) => (current === 'bookkeeping' ? b.bookkeeping : b.payroll)).map((b) => b.name);
 
   const SECTION_META: Record<Section, { label: string; icon: React.FC<{ className?: string; 'aria-hidden'?: boolean }> }> = {
@@ -355,66 +358,93 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 className="font-serif text-2xl text-navy">Hi {dashboard.greeting || 'there'}</h2>
-          <p className="text-gray-500">
-            {current === 'tax' && eng ? eng.title : areaBusinesses.join(', ') || SECTION_META[current].label}
-          </p>
-        </div>
-        <div className="flex items-end gap-3">
-          {current === 'tax' && engagements.length > 1 && eng && (
-            <label className="text-sm font-semibold text-gray-700">
-              <span className="block mb-1">Showing</span>
-              <select
-                value={eng.id}
-                onChange={(e) => setEngagementId(e.target.value)}
-                className="rounded-sm border border-gray-300 px-3 py-2 text-base bg-white"
-              >
-                {engagements.map((x) => (
-                  <option key={x.id} value={x.id}>{x.title}</option>
-                ))}
-              </select>
-            </label>
+      <header className="relative overflow-hidden rounded-lg bg-navy text-white shadow-lg" aria-label="Your account">
+        <div aria-hidden="true" className="absolute inset-0 opacity-[0.06] bg-[linear-gradient(90deg,#fff_1px,transparent_1px),linear-gradient(#fff_1px,transparent_1px)] bg-[size:48px_48px]" />
+        <div aria-hidden="true" className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-gold/20 blur-3xl" />
+        <div className="relative px-6 pb-6 pt-6 md:px-10 md:pt-8">
+          <div className="flex items-start justify-between gap-4">
+            <p className="eyebrow-on-dark inline-flex items-center gap-2 whitespace-nowrap">
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" /> Secure Client Portal
+            </p>
+            <button
+              type="button"
+              onClick={signOut}
+              aria-label="Sign out"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-sm border border-white/25 px-2.5 py-1.5 text-sm font-semibold text-white/90 transition hover:border-gold hover:text-gold sm:px-3"
+            >
+              <LogOut className="h-4 w-4" aria-hidden="true" /> <span className="hidden sm:inline">Sign out</span>
+            </button>
+          </div>
+          <h2 className="mt-4 font-serif text-3xl leading-tight text-white md:text-4xl">
+            Welcome, {dashboard.greeting || 'there'}
+          </h2>
+          {clientNames.length > 0 && (
+            <p className="mt-2 text-lg text-gold-soft/90">{clientNames.join('  \u00b7  ')}</p>
           )}
-          <button
-            type="button"
-            onClick={signOut}
-            className="inline-flex items-center text-sm font-semibold text-gray-600 hover:text-gray-900 border border-gray-300 rounded-sm px-3 py-2 bg-white"
-          >
-            <LogOut className="h-4 w-4 mr-1.5" /> Sign out
-          </button>
+          {email && (
+            <p className="mt-3 inline-flex items-center gap-2 text-xs text-white/60">
+              <Lock className="h-3.5 w-3.5" aria-hidden="true" /> Signed in as {email}
+            </p>
+          )}
         </div>
-      </div>
 
-      {sections.length > 1 && (
-        <div
-          role="tablist"
-          aria-label="Services"
-          className="grid gap-1 rounded-md bg-navy p-1.5 sm:inline-grid"
-          style={{ gridTemplateColumns: `repeat(${sections.length}, minmax(0, 1fr))` }}
-        >
-          {sections.map((id) => {
-            const meta = SECTION_META[id];
-            const active = id === current;
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setSection(id)}
-                className={`inline-flex items-center justify-center gap-2 rounded-sm px-2 py-2.5 text-sm font-semibold transition-colors sm:px-6 ${
-                  active ? 'bg-gold text-navy shadow' : 'text-white/80 hover:bg-white/10 hover:text-white'
-                }`}
-              >
-                <meta.icon className="hidden h-4 w-4 sm:block" aria-hidden={true} />
-                {meta.label}
-              </button>
-            );
-          })}
+        <div className="relative flex flex-col gap-3 border-t border-white/10 bg-black/10 px-6 md:flex-row md:items-center md:justify-between md:px-10">
+          {sections.length > 1 ? (
+            <div
+              role="tablist"
+              aria-label="Services"
+              className="-mb-px grid md:flex md:gap-2"
+              style={{ gridTemplateColumns: `repeat(${sections.length}, minmax(0, 1fr))` }}
+            >
+              {sections.map((id) => {
+                const meta = SECTION_META[id];
+                const active = id === current;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setSection(id)}
+                    className={`inline-flex items-center justify-center gap-2 border-b-2 px-2 py-4 text-sm font-semibold transition-colors md:px-4 ${
+                      active ? 'border-gold text-gold' : 'border-transparent text-white/70 hover:text-white'
+                    }`}
+                  >
+                    <meta.icon className="hidden h-4 w-4 sm:block" aria-hidden={true} />
+                    {meta.label}
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="inline-flex items-center gap-2 py-4 text-sm font-semibold text-gold">
+              {React.createElement(SECTION_META[current].icon, { className: 'h-4 w-4', 'aria-hidden': true })}
+              {SECTION_META[current].label}
+            </p>
+          )}
+          <div className="pb-4 md:pb-0">
+            {current === 'tax' && engagements.length > 1 && eng ? (
+              <label className="flex items-center gap-2 text-sm text-white/70">
+                <span>Showing</span>
+                <select
+                  value={eng.id}
+                  onChange={(e) => setEngagementId(e.target.value)}
+                  className="rounded-sm border border-white/25 bg-navy px-3 py-1.5 text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-gold"
+                >
+                  {engagements.map((x) => (
+                    <option key={x.id} value={x.id}>{x.title}</option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <span className="inline-flex rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-white/75">
+                {current === 'tax' && eng ? eng.title : areaBusinesses.join(', ') || SECTION_META[current].label}
+              </span>
+            )}
+          </div>
         </div>
-      )}
+        <div aria-hidden="true" className="h-px w-full bg-gradient-to-r from-transparent via-gold/70 to-transparent" />
+      </header>
 
       {current === 'tax' && eng && (<>
       <div role="tablist" aria-label="Tax sections" className="flex gap-1 overflow-x-auto border-b border-line">
