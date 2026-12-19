@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ArrowRight, ClipboardList, FileCheck2, FileSignature, KeyRound, MessageSquare, ShieldCheck, UploadCloud } from 'lucide-react';
 import { Link, usePageMeta } from '../lib/router';
 import { FIRM } from '../lib/site';
@@ -32,15 +32,21 @@ const PortalPage: React.FC = () => {
     'Sign in to the SumitWise Client Portal to upload documents securely, track your return, sign your engagement letter and download completed returns and reports.'
   );
   const [signedIn, setSignedIn] = useState(false);
+  // The marketing hero is hidden once signed in, so start the dashboard at the top of the page.
+  useEffect(() => {
+    if (signedIn) window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, [signedIn]);
   const portalLive = CLIENT_PORTAL_URL.trim() !== '';
 
   return (
     <>
-      <PageHero
-        eyebrow="Client Portal"
-        title="Your secure client portal"
-        intro="Share documents, follow your return's progress and download completed returns, all behind a sign-in protected by a one-time code."
-      />
+      {!signedIn && (
+        <PageHero
+          eyebrow="Client Portal"
+          title="Your secure client portal"
+          intro="Share documents, follow your return's progress and download completed returns, all behind a sign-in protected by a one-time code."
+        />
+      )}
 
       {!signedIn && (
         <section className="bg-ivory py-14" aria-label="Portal options">
@@ -74,7 +80,11 @@ const PortalPage: React.FC = () => {
         </section>
       )}
 
-      <section id="sign-in" className="section bg-white" aria-label="Portal sign-in">
+      <section
+        id="sign-in"
+        className={signedIn ? 'bg-ivory pb-16 pt-8 md:pb-20 md:pt-10' : 'section bg-white'}
+        aria-label={signedIn ? 'Client portal' : 'Portal sign-in'}
+      >
         <div className="container-site max-w-4xl">
           {portalLive ? (
             <PortalApp requestAccessHref={requestAccessHref} onSignedInChange={setSignedIn} />
