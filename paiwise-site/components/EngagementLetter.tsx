@@ -26,9 +26,11 @@ const SignBox: React.FC<{
   label: string;
   hint: string;
   busy: boolean;
-  onSign: (role: SignerRole, name: string, agree: boolean) => Promise<string | null>;
-}> = ({ role, label, hint, busy, onSign }) => {
+  withTitle?: boolean;
+  onSign: (role: SignerRole, name: string, agree: boolean, title: string) => Promise<string | null>;
+}> = ({ role, label, hint, busy, withTitle, onSign }) => {
   const [name, setName] = useState('');
+  const [title, setTitle] = useState('');
   const [agree, setAgree] = useState(false);
   const [error, setError] = useState('');
   const id = `sign-${role}`;
@@ -36,9 +38,10 @@ const SignBox: React.FC<{
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (name.trim().length < 3) { setError('Please type your full name.'); return; }
+    if (withTitle && title.trim().length < 2) { setError('Please enter your title.'); return; }
     if (!agree) { setError('Please tick the box to confirm.'); return; }
     setError('');
-    const problem = await onSign(role, name.trim(), agree);
+    const problem = await onSign(role, name.trim(), agree, title.trim());
     if (problem) setError(problem);
   };
 
@@ -55,10 +58,26 @@ const SignBox: React.FC<{
         onChange={(e) => setName(e.target.value)}
         className="w-full rounded-sm border border-gray-300 bg-white px-3 py-2.5 font-serif text-lg italic text-navy focus:outline-none focus:ring-2 focus:ring-brand-600"
       />
+      {withTitle && (
+        <>
+          <label htmlFor={`${id}-title`} className="mt-3 block text-sm font-semibold text-gray-700 mb-1">Your title</label>
+          <input
+            id={`${id}-title`}
+            type="text"
+            autoComplete="organization-title"
+            placeholder="e.g. Managing partner, President, Trustee"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            className="w-full rounded-sm border border-gray-300 bg-white px-3 py-2.5 text-navy focus:outline-none focus:ring-2 focus:ring-brand-600"
+          />
+        </>
+      )}
       <label className="mt-3 flex cursor-pointer items-start gap-3 text-sm text-charcoal">
         <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-navy" />
         <span>
-          I have read this engagement letter and agree to its terms. I agree to sign it electronically, and the name I typed above is my signature.
+          {withTitle
+            ? 'I am authorized to sign for this business. I have read this engagement letter and agree to its terms on its behalf. I agree to sign it electronically, and the name I typed above is my signature.'
+            : 'I have read this engagement letter and agree to its terms. I agree to sign it electronically, and the name I typed above is my signature.'}
         </span>
       </label>
       {error && <p role="alert" className="mt-3 text-sm font-medium text-red-700">{error}</p>}
@@ -68,7 +87,7 @@ const SignBox: React.FC<{
         className="mt-4 inline-flex items-center justify-center gap-2 rounded-sm bg-gold px-5 py-2.5 text-sm font-bold text-navy shadow hover:bg-[#D3B783] disabled:opacity-60"
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <PenLine className="h-4 w-4" aria-hidden="true" />}
-        Sign as {label.toLowerCase()}
+        {withTitle ? 'Sign for the business' : `Sign as ${label.toLowerCase()}`}
       </button>
     </form>
   );
@@ -94,10 +113,10 @@ const EngagementLetter: React.FC<Props> = ({ token, engagementId, onSigned, onEr
 
   useEffect(() => { load(); }, [load]);
 
-  const sign = async (role: SignerRole, name: string, agree: boolean): Promise<string | null> => {
+  const sign = async (role: SignerRole, name: string, agree: boolean, title: string): Promise<string | null> => {
     setSigning(role);
     try {
-      const res = await portalApi.signLetter(token, engagementId, { role, name, agree });
+      const res = await portalApi.signLetter(token, engagementId, { role, name, agree, ...(title ? { title } : {}) });
       setLetter(res.letter);
       onSigned(res.dashboard);
       return null;
@@ -184,6 +203,20 @@ const EngagementLetter: React.FC<Props> = ({ token, engagementId, onSigned, onEr
       <section className="rounded-md border border-gray-100 bg-white p-6 shadow-sm md:p-8" aria-labelledby="sign-title">
         <h3 id="sign-title" className="font-serif text-xl text-navy">Acknowledged and agreed</h3>
         <div className="mt-4 space-y-4">
+          {letter.entity ? (
+            tp ? (
+              <SignedLine label="Authorized signer" sig={tp} />
+            ) : (
+              <SignBox
+                role="taxpayer"
+                label="Authorized signer"
+                hint="A partner, officer, member or trustee who can sign for the business. One signature is enough."
+                withTitle
+                busy={signing === 'taxpayer'}
+                onSign={sign}
+              />
+            )
+          ) : (<>
           {tp ? (
             <SignedLine label="Taxpayer" sig={tp} />
           ) : (
@@ -198,6 +231,7 @@ const EngagementLetter: React.FC<Props> = ({ token, engagementId, onSigned, onEr
               Filing jointly? Add your spouse&rsquo;s signature
             </button>
           )}
+          </>)}
         </div>
         <p className="mt-5 text-xs text-muted">
           When you sign, we save a PDF of this letter with your typed name, the date and time, and the email address you signed in with.
@@ -207,11 +241,12 @@ const EngagementLetter: React.FC<Props> = ({ token, engagementId, onSigned, onEr
   );
 };
 
-const SignedLine: React.FC<{ label: string; sig: { name: string; date: string } }> = ({ label, sig }) => (
+const SignedLine: React.FC<{ label: string; sig: { name: string; date: string; title?: string } }> = ({ label, sig }) => (
   <div className="flex items-start gap-3 rounded-md border border-gold/40 bg-gold-soft px-5 py-4">
     <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-gold-dark" aria-hidden="true" />
     <p className="text-sm text-charcoal">
-      <span className="font-semibold text-navy">{label}: signed by <span className="font-serif italic">{sig.name}</span></span> on {sig.date}
+      <span className="font-semibold text-navy">{label}: signed by <span className="font-serif italic">{sig.name}</span></span>
+      {sig.title ? `, ${sig.title},` : ''} on {sig.date}
     </p>
   </div>
 );

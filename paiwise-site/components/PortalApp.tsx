@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ArrowRight, BookOpen, Check, CheckCircle2, ClipboardList, Download, FileSignature, FileText, FolderOpen,
-  Landmark, Loader2, Lock, LogOut, Mail, ShieldCheck, UserRound, Users,
+  Building2, Landmark, Loader2, Lock, LogOut, Mail, ShieldCheck, UserRound, Users,
 } from 'lucide-react';
 import PortalOrganizer from './PortalOrganizer';
 import PortalUploadBox from './PortalUploadBox';
@@ -346,8 +346,18 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
   const areaName: AreaName | null = current === 'bookkeeping' ? 'Bookkeeping' : current === 'payroll' ? 'Payroll' : null;
   const areaInfo = areaName ? dashboard.services?.[current as 'bookkeeping' | 'payroll'] : undefined;
   const clientNames = Array.from(new Set(
-    [engagements[0]?.clientName || '', ...businesses.map((b) => b.name)].map((n) => n.trim()).filter(Boolean)
+    [...engagements.map((e) => e.clientName || ''), ...businesses.map((b) => b.name)].map((n) => n.trim()).filter(Boolean)
   ));
+  // What this person can do on the selected return.
+  const isContact = !eng || (eng.role || 'contact') === 'contact';
+  const isBusinessReturn = eng?.kind === 'business';
+  const taxTabs = !eng ? [] : ([
+    { id: 'return', label: isBusinessReturn ? 'Return' : 'My Return', icon: ClipboardList, dot: false, show: true },
+    { id: 'letter', label: 'Engagement Letter', icon: FileSignature, dot: eng.letterPrompt, show: isContact },
+    { id: 'info', label: 'My Information', icon: UserRound, dot: !eng.infoSubmittedDate, show: isContact && !isBusinessReturn },
+    { id: 'docs', label: 'Tax Documents', icon: FolderOpen, dot: false, show: isContact },
+  ] as const).filter((t) => t.show);
+  const activeTab: TaxTab = taxTabs.some((t) => t.id === tab) ? tab : 'return';
   const areaBusinesses = businesses.filter((b) => (current === 'bookkeeping' ? b.bookkeeping : b.payroll)).map((b) => b.name);
 
   const SECTION_META: Record<Section, { label: string; icon: React.FC<{ className?: string; 'aria-hidden'?: boolean }> }> = {
@@ -376,7 +386,7 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
             </button>
           </div>
           <h2 className="mt-4 font-serif text-3xl leading-tight text-white md:text-4xl">
-            Welcome, {dashboard.greeting || 'there'}
+            {dashboard.greeting ? `Welcome, ${dashboard.greeting}` : 'Welcome back'}
           </h2>
           {clientNames.length > 0 && (
             <p className="mt-2 text-lg text-gold-soft/90">{clientNames.join('  \u00b7  ')}</p>
@@ -423,45 +433,70 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
             </p>
           )}
           <div className="pb-4 md:pb-0">
-            {current === 'tax' && engagements.length > 1 && eng ? (
-              <label className="flex items-center gap-2 text-sm text-white/70">
-                <span>Showing</span>
-                <select
-                  value={eng.id}
-                  onChange={(e) => setEngagementId(e.target.value)}
-                  className="rounded-sm border border-white/25 bg-navy px-3 py-1.5 text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-gold"
-                >
-                  {engagements.map((x) => (
-                    <option key={x.id} value={x.id}>{x.title}</option>
-                  ))}
-                </select>
-              </label>
-            ) : (
-              <span className="inline-flex rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-white/75">
-                {current === 'tax' && eng ? eng.title : areaBusinesses.join(', ') || SECTION_META[current].label}
-              </span>
-            )}
+            <span className="inline-flex rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-white/75">
+              {current === 'tax' && eng
+                ? engagements.length > 1 ? `${engagements.length} returns` : eng.title
+                : areaBusinesses.join(', ') || SECTION_META[current].label}
+            </span>
           </div>
         </div>
         <div aria-hidden="true" className="h-px w-full bg-gradient-to-r from-transparent via-gold/70 to-transparent" />
       </header>
 
       {current === 'tax' && eng && (<>
+      {engagements.length > 1 && (
+        <section aria-labelledby="returns-title">
+          <h3 id="returns-title" className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-muted">Your returns</h3>
+          <div role="tablist" aria-label="Your returns" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {engagements.map((x) => {
+              const active = x.id === eng.id;
+              const business = x.kind === 'business';
+              const attention = x.letterPrompt || ((x.role || 'contact') === 'contact' && !business && !x.infoSubmittedDate);
+              return (
+                <button
+                  key={x.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setEngagementId(x.id)}
+                  className={`relative flex items-start gap-3 rounded-md border bg-white p-4 text-left transition ${
+                    active ? 'border-gold shadow-md ring-1 ring-gold' : 'border-line hover:border-gold/60 hover:shadow-sm'
+                  }`}
+                >
+                  <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${active ? 'bg-navy text-gold' : 'bg-ivory text-navy'}`}>
+                    {business ? <Building2 className="h-4 w-4" aria-hidden="true" /> : <UserRound className="h-4 w-4" aria-hidden="true" />}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold text-navy">{business ? x.clientName : 'Individual return'}</span>
+                    <span className="block text-sm text-muted">
+                      {x.taxYear}{x.form ? ` \u00b7 Form ${x.form}` : ' tax return'}
+                    </span>
+                    <span className="mt-1.5 flex flex-wrap gap-1.5">
+                      <span className="rounded-full bg-ivory px-2 py-0.5 text-[11px] font-semibold text-charcoal">{x.stage}</span>
+                      {x.role === 'owner' && (
+                        <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-semibold text-gold-dark">Owner &middot; K-1</span>
+                      )}
+                    </span>
+                  </span>
+                  {attention && <span className="absolute right-3 top-3 h-2.5 w-2.5 rounded-full bg-gold" aria-label="needs attention" />}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {taxTabs.length > 1 && (
       <div role="tablist" aria-label="Tax sections" className="flex gap-1 overflow-x-auto border-b border-line">
-        {([
-          { id: 'return', label: 'My Return', icon: ClipboardList, dot: false },
-          { id: 'letter', label: 'Engagement Letter', icon: FileSignature, dot: eng.letterPrompt },
-          { id: 'info', label: 'My Information', icon: UserRound, dot: !eng.infoSubmittedDate },
-          { id: 'docs', label: 'Tax Documents', icon: FolderOpen, dot: false },
-        ] as const).map((t) => (
+        {taxTabs.map((t) => (
           <button
             key={t.id}
             type="button"
             role="tab"
-            aria-selected={tab === t.id}
+            aria-selected={activeTab === t.id}
             onClick={() => setTab(t.id)}
             className={`-mb-px inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition-colors ${
-              tab === t.id ? 'border-gold text-navy' : 'border-transparent text-muted hover:text-navy'
+              activeTab === t.id ? 'border-gold text-navy' : 'border-transparent text-muted hover:text-navy'
             }`}
           >
             <t.icon className="h-4 w-4" aria-hidden="true" />
@@ -470,8 +505,9 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
           </button>
         ))}
       </div>
+      )}
 
-      {tab === 'docs' && (
+      {activeTab === 'docs' && (
         <PortalOrganizer
           token={token}
           area="Tax"
@@ -484,7 +520,7 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
         />
       )}
 
-      {tab === 'letter' && (
+      {activeTab === 'letter' && (
         <EngagementLetter
           key={eng.id}
           token={token}
@@ -494,7 +530,7 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
         />
       )}
 
-      {tab === 'info' && (
+      {activeTab === 'info' && (
         <ClientInfoForm
           key={eng.id}
           token={token}
@@ -506,7 +542,17 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
         />
       )}
 
-      {tab === 'return' && (<>
+      {activeTab === 'return' && (<>
+      {!isContact && (
+        <div className="flex gap-3 rounded-md border border-line bg-white px-5 py-4 text-sm text-charcoal shadow-sm">
+          <FileText className="mt-0.5 h-5 w-5 shrink-0 text-gold-dark" aria-hidden="true" />
+          <p>
+            You&rsquo;re listed as an owner of <span className="font-semibold text-navy">{eng.clientName}</span>. Here you can follow this
+            return&rsquo;s progress and download your Schedule K-1 and the final return once they&rsquo;re ready. We&rsquo;ll email you
+            when your K-1 is available.
+          </p>
+        </div>
+      )}
       {eng.letterPrompt && (
         <ActionBanner
           title="Please review and sign your engagement letter."
@@ -515,7 +561,7 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
           onClick={() => setTab('letter')}
         />
       )}
-      {!eng.infoSubmittedDate && (
+      {isContact && !isBusinessReturn && !eng.infoSubmittedDate && (
         <ActionBanner
           title="Please complete your client information."
           text={`We need it for your ${eng.taxYear} return: names, SSNs, address, residency and dependents.`}
@@ -584,6 +630,7 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
       )}
 
       {/* Upload */}
+      {isContact && (<>
       <PortalUploadBox
         key={`tax-${eng.id}`}
         title="Upload your documents"
@@ -655,6 +702,7 @@ const PortalApp: React.FC<PortalAppProps> = ({ requestAccessHref, onSignedInChan
           </ul>
         )}
       </section>
+      </>)}
       </>)}
       </>)}
 

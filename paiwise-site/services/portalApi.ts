@@ -34,6 +34,12 @@ export interface Engagement {
   letterSignedDate: string;
   letterPrompt: boolean;
   taxYear: string;
+  /** Form number, e.g. 1040, 1065, 1120-S ('' if not set). */
+  form?: string;
+  /** individual (1040) or business (1065, 1120-S, 1120, 1041, 990). */
+  kind?: 'individual' | 'business';
+  /** contact: manages the return. owner: a partner/shareholder who sees the status, final return and their own K-1. */
+  role?: 'contact' | 'owner';
   steps: PortalStep[];
   documents: PortalDocument[];
   uploads: PortalUpload[];
@@ -57,6 +63,7 @@ export interface Dashboard {
 export interface LetterSignature {
   name: string;
   date: string;
+  title?: string;
 }
 
 export interface EngagementLetter {
@@ -65,6 +72,8 @@ export interface EngagementLetter {
   date: string;
   paragraphs: string[];
   signatures: { taxpayer: LetterSignature | null; spouse: LetterSignature | null };
+  /** Business return: one authorized signer, with a title. */
+  entity?: boolean;
   signed: boolean;
 }
 
@@ -222,7 +231,7 @@ export const portalApi = {
 
   letter: (token: string, engagementId: string) => call<EngagementLetter>('letter', { token, engagementId }),
 
-  signLetter: (token: string, engagementId: string, signature: { role: SignerRole; name: string; agree: boolean }) =>
+  signLetter: (token: string, engagementId: string, signature: { role: SignerRole; name: string; agree: boolean; title?: string }) =>
     call<{ letter: EngagementLetter; dashboard: Dashboard }>('signLetter', { token, engagementId, signature }),
 
   letterPdf: (token: string, engagementId: string) => call<DownloadedFile>('letterPdf', { token, engagementId }),
